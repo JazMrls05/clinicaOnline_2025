@@ -1,0 +1,38 @@
+<div id="div-fondo">
+    <app-spinner></app-spinner>
+    <mat-card id="card-login">
+        <mat-card-content>
+            <mat-card-title style="font-weight: 500; font-size: x-large; color: rgb(39, 77, 93);">| Bienvenido a La Clínica |</mat-card-title>
+            <form [formGroup]="loginForm" (ngSubmit)="validarDatos()">
+                <mat-form-field class="input-login">
+                    <mat-label>Correo electrónico</mat-label>
+                    <mat-icon matSuffix>person</mat-icon>
+                    <input matInput type="email" formControlName="email" [(ngModel)]="email" required>
+                    <mat-error *ngIf="loginForm.get('email')?.hasError('required')">
+                        Debes ingresar un correo eléctrónico
+                    </mat-error>
+                </mat-form-field><br>
+                <mat-form-field class="input-login">
+                    <mat-icon matSuffix>key_vertical</mat-icon>
+                    <mat-label>Clave</mat-label>
+                    <input matInput type="password" formControlName="clave" [(ngModel)]="clave" required>
+                    <mat-error *ngIf="loginForm.get('clave')?.hasError('required')">
+                        Debes ingresar tu clave
+                    </mat-error>
+                </mat-form-field>
+                <button mat-raised-button style="margin-top: 10px;" type="submit">➤ Acceder</button>
+                <button mat-raised-button style="margin-top: 10px; margin-left:10px;" routerLink="/bienvenida"> 
+                <mat-icon matSuffix>home</mat-icon>Volver al Home</button>
+            </form>
+            
+            <div style="margin-top: 20px;">
+                <a routerLink="/registro">¿Todavía no tenés una cuenta? REGISTRATE</a>
+            </div>
+            <div style="margin-top: 10px;">
+                <button mat-raised-button (click)="autocompletarPaciente()">Paciente Jaz</button>&nbsp;
+                <button mat-raised-button (click)="autocompletarAdmin()">Administrador</button>&nbsp;   
+                <button mat-raised-button (click)="autocompletarEspecialista()">Especialista Geraldin</button>
+            </div>
+        </mat-card-content>
+    </mat-card>
+</div>

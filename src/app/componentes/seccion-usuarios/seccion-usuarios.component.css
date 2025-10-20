@@ -1,0 +1,53 @@
+#div-fondo{
+    background-color: #5ba3a3;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding-left: 15%;
+    padding-right: 15%;
+}
+
+table {
+    width: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+    font-size: 1.2rem;
+    border: 1px solid rgb(10, 101, 141);
+}
+th {
+    color: rgb(10, 101, 141);
+    font-size: 1.3rem;
+    text-align:left;
+}
+td, th {
+    padding: 16px;
+    border: 1px solid rgb(10, 101, 141);
+    background-color: rgba(186, 233, 248,0.6);
+    color: rgb(10, 101, 141);
+    font-size: 20px;
+    font-family: 'consolas';
+}
+
+td{
+    text-align: center;
+}
+
+#div-registro-admins{
+    width:50%;
+    margin-top: 30px;
+    padding:15px;
+}
+
+#div-contenido-registro{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.tabla-scroll {
+    max-height: 170px; 
+    overflow-y: auto;  
+    border: 1px solid #ccc;
+}
