@@ -59,10 +59,13 @@ export class RegistroComponent {
   ngOnInit() {
     this.especialidades.sort();
     this.registroForm.get('perfil')?.valueChanges.subscribe((perfil) => {
+      const edadControl = this.registroForm.get('edad');
       if (perfil === 'paciente') {
+        edadControl?.setValidators([Validators.required, Validators.min(0)]);
         this.registroForm.get('obraSocial')?.setValidators([Validators.required]);
         this.registroForm.get('especialidad')?.clearValidators();
       } else if (perfil === 'especialista') {
+        edadControl?.setValidators([Validators.required, Validators.min(18)]);
         this.registroForm.get('especialidad')?.setValidators([Validators.required]);
         this.registroForm.get('obraSocial')?.clearValidators();
       }
@@ -70,6 +73,9 @@ export class RegistroComponent {
       this.registroForm.get('imagenes')?.updateValueAndValidity();
       this.registroForm.get('especialidad')?.updateValueAndValidity();
       this.registroForm.get('imagen')?.updateValueAndValidity();
+
+      this.imagenesPacienteBase64 = [];
+      this.imagenEspecialistaBase64 = '';
     });
 
     const perfilControl = this.registroForm.get('perfil');
@@ -95,8 +101,6 @@ agregarEspecialidad() {
     this.especialidades.sort();
   }
 }
-
-
   async onImagenPacienteSeleccionadas(event: any){
     const files: FileList = event.target.files;
     this.imagenesPacienteBase64 = [];
@@ -124,70 +128,119 @@ agregarEspecialidad() {
     });
   }
 
-    async validarDatos(){
-      const nombre = this.registroForm.get('nombre')?.value?.trim() || '';
-      const apellido = this.registroForm.get('apellido')?.value?.trim() || '';
-      const obraSocial = this.registroForm.get('obraSocial')?.value?.trim() || '';
+async validarDatos() {
+  const nombre = this.registroForm.get('nombre')?.value?.trim() || '';
+  const apellido = this.registroForm.get('apellido')?.value?.trim() || '';
+  const obraSocial = this.registroForm.get('obraSocial')?.value?.trim() || '';
 
-      this.registroForm.get('nombre')?.setValue(nombre);
-      this.registroForm.get('apellido')?.setValue(apellido);
-      this.registroForm.get('obraSocial')?.setValue(obraSocial);
-    if (this.registroForm.valid) {
+  this.registroForm.get('nombre')?.setValue(nombre);
+  this.registroForm.get('apellido')?.setValue(apellido);
+  this.registroForm.get('obraSocial')?.setValue(obraSocial);
 
-      const datos = this.registroForm.value;
-      const datosUsuario: any = {
-        ...datos, 
-        imagenes: this.imagenesPacienteBase64,
-        imagen: this.imagenEspecialistaBase64
-      };
+  if (this.registroForm.valid) {
+    const datos = this.registroForm.value;
+    const datosUsuario: any = {
+      ...datos,
+      imagenes: this.imagenesPacienteBase64,
+      imagen: this.imagenEspecialistaBase64
+    };
 
-      if(datos.perfil === 'paciente'  && this.imagenesPacienteBase64.length < 2){
-          this.mostrarMensaje('Debes subir las 2 imágenes de perfil');
-          return;
-      } else if (datos.perfil === 'especialista' && !this.imagenEspecialistaBase64){
-          this.mostrarMensaje('Debes subir la imagen de perfil del especialista');
-          return;
+    // 🧠 Validación imágenes
+    if (datos.perfil === 'paciente' && this.imagenesPacienteBase64.length < 2) {
+      this.mostrarMensaje('Debes subir las 2 imágenes de perfil');
+      return;
+    } else if (datos.perfil === 'especialista' && !this.imagenEspecialistaBase64) {
+      this.mostrarMensaje('Debes subir la imagen de perfil del especialista');
+      return;
+    }
+
+    this.spinner.mostrar();
+    try {
+      const existeDni = await this.supabase.dniExiste(datos.dni);
+
+      if (existeDni) {
+        this.spinner.ocultar();
+        Swal.fire({
+          icon: 'error',
+          title: 'DNI existente',
+          text: 'Ya hay un usuario registrado con ese DNI.',
+          heightAuto: false
+        });
+        return;
       }
 
-      this.spinner.mostrar();
-      try{
-        await this.supabase.registrar(datosUsuario);
-        switch(datos.perfil){
-          case 'paciente':
-            Swal.fire({
+      await this.supabase.registrar(datosUsuario);
+
+      switch (datos.perfil) {
+        case 'paciente':
+          Swal.fire({
             icon: 'success',
             title: '¡¡Usuario registrado!!',
             text: 'Confirme su correo electrónico para habilitar la cuenta',
-              heightAuto: false
+            heightAuto: false
           });
           break;
-          case 'especialista':
+        case 'especialista':
           Swal.fire({
             icon: 'success',
             title: '¡¡Usuario registrado!!',
             text: 'Confirme su correo electrónico y espere la autorización de su cuenta.',
-              heightAuto: false
+            heightAuto: false
           });
           break;
-        }
-        this.registroForm.reset();
+      }
 
-      }catch(error){
-        console.error('Error al registrar: ', error);
-      }
-      finally{
-        this.spinner.ocultar();
-      }
-    }else{
-      this.registroForm.markAllAsTouched();
-      Swal.fire({
-        icon: 'error',
-        title: 'Error',
-        text: 'Todos los campos son obligatorios.',
+      this.registroForm.reset();
+
+    } catch (error: any) {
+      console.error('Error al registrar: ', error);
+
+      const errorMsg = (error?.message || error?.error_description || '').toLowerCase();
+
+      if (errorMsg.includes('duplicate key value') && errorMsg.includes('usuarios_email_key')) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Correo existente',
+          text: 'Ya existe un usuario registrado con este correo electrónico.',
           heightAuto: false
-      });
-    }
+        });
+      } else if (errorMsg.includes('user already registered')) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Correo existente',
+          text: 'Este correo ya tiene una cuenta registrada.',
+          heightAuto: false
+        });
+      } else if (errorMsg.includes('dni existente') || errorMsg.includes('dni ya está')) {
+        Swal.fire({
+          icon: 'error',
+          title: 'DNI existente',
+          text: 'Ya hay un usuario registrado con ese DNI.',
+          heightAuto: false
+        });
+      } else {
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Ocurrió un error inesperado. Intente nuevamente.',
+          heightAuto: false
+        });
+      }
+        }finally {
+          this.spinner.ocultar();
+        }
+
+  } else {
+    this.registroForm.markAllAsTouched();
+    Swal.fire({
+      icon: 'error',
+      title: 'Error',
+      text: 'Todos los campos son obligatorios.',
+      heightAuto: false
+    });
   }
+}
+
 
   irA(path: string){
     this.router.navigateByUrl(path);

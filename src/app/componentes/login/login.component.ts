@@ -62,15 +62,7 @@ async validarDatos() {
   try {
     const { data, error } = await this.supabase.iniciarSesion(this.email, this.clave);
 
-    if (error) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Error',
-        text: 'El correo o la clave no son correctos',
-        heightAuto: false
-      });
-      return;
-    }
+    if (error) throw {error}
 
     const user = data.user;
     if (!user) throw new Error('No se pudo obtener el usuario autenticado');
@@ -105,10 +97,20 @@ async validarDatos() {
 
   } catch (e: any) {
     console.error(e);
+
+    let mensaje = 'Ocurrió un error al iniciar sesión';
+
+    if (e instanceof Error && e.message.includes('Email not confirmed')) {
+      mensaje = 'Debes confirmar tu correo electrónico para habilitar tu cuenta.';
+    }
+    else if (e instanceof Error && e.message.includes('Invalid login credentials')) {
+      mensaje = 'El correo o la clave no son correctos';
+    }
+
     Swal.fire({
       icon: 'error',
       title: 'Error al iniciar sesión',
-      text: e.message ?? 'Ocurrió un error al iniciar sesión',
+      text: mensaje,
       heightAuto: false
     });
   } finally{

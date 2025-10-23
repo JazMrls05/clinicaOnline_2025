@@ -24,12 +24,14 @@ async iniciarSesion(email: string, password: string) {
     email,
     password,
   });
-  if (error) return { error };
+  if (error) throw error;
 
   await this.supabase.auth.refreshSession();
 
   const { data: userData } = await this.supabase.auth.getUser();
   const user = userData?.user;
+
+  if (!user) throw new Error('No se pudo obtener el usuario');
 
   if (!user?.email_confirmed_at) {
     return { error: { message: 'EMAIL_NO_VERIFICADO' } };
@@ -49,7 +51,7 @@ async iniciarSesion(email: string, password: string) {
 
   async registrar(datos:any){
     const {email, clave, nombre,apellido, edad, dni, perfil, obraSocial, especialidad} = datos;  
-    
+
     const { data, error } = await this.supabase.auth.signUp({
       email,
       password: clave,
@@ -92,6 +94,17 @@ async iniciarSesion(email: string, password: string) {
     return data; 
   }
 
+  async dniExiste(dni: string): Promise<boolean> {
+    const { data, error } = await this.supabase
+      .from('usuarios')
+      .select('dni')
+      .eq('dni', dni);
+
+    if (error) throw error;
+    
+    return data && data.length > 0;
+  }
+
   //#region SECCION USUARIOS
   async obtenerUsuarios() {
     const { data, error } = await this.supabase.from('usuarios')    
@@ -110,46 +123,54 @@ async iniciarSesion(email: string, password: string) {
     return data;
   }
 
-  async registrarAdmin(datos: any) {
-    const { email, clave, nombre, apellido, edad, dni, imagen } = datos;
+  async registrarAdmin(datos:any){
+    const {email, clave, nombre,apellido, edad, dni, perfil, obraSocial, especialidad} = datos;  
 
     const { data, error } = await this.supabase.auth.signUp({
       email,
       password: clave,
       options: {
-        data: {
-          nombre,
-          apellido,
-          perfil: 'admin',
-        }
+        data: { nombre, apellido, perfil }, 
+        emailRedirectTo: window.location.origin + '/login', 
       }
     });
 
     if (error) throw error;
     const user = data.user;
 
-    if (user) {
+    const datosUsuario: any = {
+      uid: user?.id,
+      email,
+      nombre,
+      apellido,
+      edad,
+      dni,
+      perfil,
+      fecha_registro: new Date(),
+      verificado: user?.email_confirmed_at ? true : false,
+    };
 
-      const { error: insertError } = await this.supabase
-        .from('usuarios')
-        .insert([
-          {
-            uid: user.id,
-            email,
-            nombre,
-            apellido,
-            edad,
-            dni,
-            verificado: true,
-            perfil: 'admin',
-            imagen: imagen || ''
-          }
-        ]);
-
-      if (insertError) throw insertError;
+    if (perfil === 'paciente') {
+      datosUsuario.obra_social = obraSocial;
+      datosUsuario.imagenes = datos.imagenes || [];
+    } else if (perfil === 'especialista') {
+      datosUsuario.especialidad = especialidad;
+      datosUsuario.imagen = datos.imagen || '';
+      datosUsuario.aprobado = true;
+    } else if(perfil === 'admin'){
+      datosUsuario.imagen = datos.imagen || '';
+      datosUsuario.aprobado = true;
     }
-    return user;
+
+    const { error: insertError } = await this.supabase
+      .from('usuarios')
+      .insert([datosUsuario]);
+
+    if (insertError) throw insertError;
+
+    return data; 
   }
+
 //#endregion
 
   async getUsuarioPorUID(uid: string) {

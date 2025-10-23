@@ -46,8 +46,7 @@ td{
     gap: 16px;
 }
 
-.tabla-scroll {
-    max-height: 170px; 
-    overflow-y: auto;  
+.tabla-scroll {  
     border: 1px solid #ccc;
 }
+
