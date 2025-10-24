@@ -16,14 +16,25 @@ import { MatIconModule } from '@angular/material/icon';
 import Swal from 'sweetalert2';
 import { SpinnerComponent } from "../spinner/spinner.component";
 import { SpinnerService } from '../../servicios/spinner.service';
-
+import { trigger, transition, style, animate } from '@angular/animations';
 @Component({
   selector: 'app-registro',
   imports: [MatCardModule, MatSelectModule, MatInputModule, MatButtonModule, MatIconModule, RouterLink,
     MatFormFieldModule, FormsModule, CommonModule, ReactiveFormsModule, SpinnerComponent],
   templateUrl: './registro.component.html',
-  styleUrl: './registro.component.css'
-})
+  styleUrl: './registro.component.css',
+  animations: [
+    trigger('fadeInOut', [
+      transition(':enter', [
+        style({ opacity: 0 }),
+        animate('400ms ease-out', style({ opacity: 1 }))
+      ]),
+      transition(':leave', [
+        animate('400ms ease-in', style({ opacity: 0 }))
+      ])
+    ])
+  ]
+  })
 export class RegistroComponent {
   usuario!: Usuario;
   registroForm: FormGroup;
@@ -32,10 +43,9 @@ export class RegistroComponent {
     'Alergia','Cirugía','Diabetología','Gastroenterología','Hepatología','Hematología','Infectología','Oncología','Nefrología','Psicología'
   ];
   nuevaEspecialidad = '';
-  perfilSeleccionado = 'paciente';
   imagenesPacienteBase64: string[] = [];
   imagenEspecialistaBase64 = '';
-
+  perfilSeleccionado: string | null = null;
   constructor(private fBuilder: FormBuilder, private supabase: SupabaseService,
     private router: Router, private snackBar: MatSnackBar, private spinner: SpinnerService){
       
@@ -245,4 +255,12 @@ async validarDatos() {
   irA(path: string){
     this.router.navigateByUrl(path);
   }
+
+  
+
+  seleccionarPerfil(perfil: string) {
+    this.perfilSeleccionado = perfil;
+    this.registroForm.get('perfil')?.setValue(perfil);
+  }
+
 }

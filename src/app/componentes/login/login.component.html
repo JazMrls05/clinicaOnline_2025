@@ -28,11 +28,30 @@
             <div style="margin-top: 20px;">
                 <a routerLink="/registro">¿Todavía no tenés una cuenta? REGISTRATE</a>
             </div>
-            <div style="margin-top: 10px;">
-                <button mat-raised-button (click)="autocompletarPaciente()">Paciente Jaz</button>&nbsp;
-                <button mat-raised-button (click)="autocompletarAdmin()">Administrador</button>&nbsp;   
-                <button mat-raised-button (click)="autocompletarEspecialista()">Especialista Geraldin</button>
-            </div>
         </mat-card-content>
     </mat-card>
+    <div class="favbutton-container" [class.open]="favOpen">
+        <button class="main-favbutton" (click)="toggleFav()">
+        <mat-icon>account_circle</mat-icon>
+        </button>
+        <div class="fav-options">
+        <button class="fav-option" (click)="autocompletarPaciente('Mclovin')">
+            <img src="imagenes/paciente1.jpg">
+        </button>
+        <button class="fav-option" (click)="autocompletarPaciente('Jaz')">
+            <img src="imagenes/paciente2.jpg">
+        </button>
+        <button class="fav-option" (click)="autocompletarPaciente('Jose')">
+            <img src="imagenes/paciente3.jpg">
+        </button>
+        <button class="fav-option" (click)="autocompletarEspecialista('Geraldin')">
+            <img src="imagenes/especialista1.jpg">
+        </button>
+        <button class="fav-option" (click)="autocompletarEspecialista('David')">
+            <img src="imagenes/especialista2.jpg">
+        </button>
+        <button class="fav-option" (click)="autocompletarAdmin('Admin')">
+            <img src="imagenes/admin.jpg">
+        </button>
+    </div>
 </div>

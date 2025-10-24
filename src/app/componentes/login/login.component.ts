@@ -30,6 +30,7 @@ export class LoginComponent {
   email:string = "";
   clave:string = "";
   loginForm: FormGroup;
+  favOpen = false;
 
   constructor(private fBuilder: FormBuilder, private router: Router, 
     private supabase: SupabaseService, private spinner: SpinnerService){
@@ -119,18 +120,47 @@ async validarDatos() {
 }
 
 
-  autocompletarPaciente(){
-    this.email = 'jazminmereles05@gmail.com';
-    this.clave = 'Paciente_jaz25';
-  }
+toggleFav() {
+  this.favOpen = !this.favOpen;
+}
 
-  autocompletarAdmin(){
+autocompletarPaciente(nombre: string) {
+  switch(nombre) {
+    case 'Jaz':
+      this.email = 'jazminmereles05@gmail.com';
+      this.clave = 'Paciente_jaz25';
+      break;
+    case 'Mclovin':
+      this.email = 'juan@clinica.com';
+      this.clave = '1234';
+      break;
+    case 'Jose':
+      this.email = 'ana@clinica.com';
+      this.clave = '1234';
+      break;
+  }
+  this.loginForm.patchValue({ email: this.email, clave: this.clave });
+}
+
+autocompletarEspecialista(nombre: string) {
+  switch(nombre) {
+    case 'Geraldin':
+      this.email = 'gerir28@hotmail.com';
+      this.clave = 'Especialista_geraldin25';
+      break;
+    case 'David':
+      this.email = 'dgsolutions23@gmail.com';
+      this.clave = 'Especialista_david25';
+      break;
+  }
+  this.loginForm.patchValue({ email: this.email, clave: this.clave });
+}
+
+autocompletarAdmin(nombre: string) {
+  if(nombre === 'Admin') {
     this.email = 'kikivicario@gmail.com';
     this.clave = 'Administrador_pro25';
+    this.loginForm.patchValue({ email: this.email, clave: this.clave });
   }
-
-  autocompletarEspecialista(){
-    this.email = 'gerir28@hotmail.com';
-    this.clave = 'Especialista_geraldin25';
-  }
+}
 }
