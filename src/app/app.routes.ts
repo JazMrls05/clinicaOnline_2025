@@ -5,6 +5,9 @@ import { RegistroComponent } from './componentes/registro/registro.component';
 import { SeccionUsuariosComponent } from './componentes/seccion-usuarios/seccion-usuarios.component';
 import { HomeComponent } from './componentes/home/home.component';
 import { RegistroAdminComponent } from './componentes/registro-admin/registro-admin.component';
+import { MiPerfilComponent } from './componentes/mi-perfil/mi-perfil.component';
+import { SolicitarTurnoComponent } from './componentes/solicitar-turno/solicitar-turno.component';
+import { MisTurnosComponent } from './componentes/mis-turnos/mis-turnos.component';
 
 export const routes: Routes = [
     {
@@ -34,5 +37,17 @@ export const routes: Routes = [
     {
         path:'home',
         component:HomeComponent
-    }
+    },
+    {
+        path:'perfil',
+        component:MiPerfilComponent
+    },    
+    {
+        path:'solicitar-turno',
+        component:SolicitarTurnoComponent
+    },
+    {
+        path:'mis-turnos',
+        component:MisTurnosComponent
+    },
 ];

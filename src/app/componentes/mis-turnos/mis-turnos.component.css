@@ -1,0 +1,96 @@
+
+#div-fondo{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    background-color: #5ba3a3;
+}
+.tabla-turnos {
+    width: 80%;
+    border-collapse: collapse;
+    margin-top: 20px;
+
+    th, td {
+        padding: 10px;
+        border: 2px solid #ccc;
+        text-align: left;
+        vertical-align: middle;
+        font-size: x-large;
+        background-color: #08373742;
+        font-family: 'Consolas';
+    }
+
+    th {
+        background-color: #083737;
+        font-weight: bold;
+        color: #b5c9c9;
+        font-size: x-large;
+    }
+
+    .estado {
+        font-weight: bold;
+        &.pendiente { color: orange; }
+        &.aceptado { color: rgb(154, 255, 154); }
+        &.realizado { color: blue; }
+        &.cancelado, &.rechazado { color: red; }
+    }
+
+    td:last-child {
+        white-space: nowrap;
+    }
+
+    button {
+        margin-right: 5px;
+        margin-top: 5px;
+        height: 40px;
+        font-size: large;
+        border-radius: 15px;
+        border:none;
+    }
+    button:hover{
+        background-color: #fff1de42;
+        cursor: pointer;
+        color:#ffffff;
+    }
+}
+
+.filtro-grupo {
+    margin-bottom: 15px;
+}
+
+.filtro-grupo label {
+    font-weight: bold;
+    margin-right: 10px;
+    color: #11557d;
+    font-size: x-large;
+}
+
+.filtro-grupo button {
+    margin-right: 8px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: none;
+    background-color: #e0f7fa;
+    color: #11557d;
+    cursor: pointer;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: larger;
+    font-weight: 500;
+}
+
+.filtro-grupo button.activo {
+    background-color: #145a5a;
+    color: white;
+}
+
+.limpiar-filtros {
+    background-color: #ffcccb;
+    color: #11557d;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+}

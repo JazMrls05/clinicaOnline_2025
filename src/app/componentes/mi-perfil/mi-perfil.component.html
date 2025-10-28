@@ -1,0 +1,66 @@
+<app-spinner></app-spinner>
+<div id="div-principal">
+    <mat-card id="card-perfil">
+    <mat-card-title style="text-align: center;" id="titulo-card">· Mi Perfil ·</mat-card-title>
+        <mat-card-content *ngIf="usuario" class="contenido-perfil">
+        <!-- IMÁGENES A LA IZQUIERDA -->
+        <div class="imagenes-lado">
+            <!-- Paciente -->
+            <ng-container *ngIf="usuario.perfil === 'paciente'">
+            <img *ngFor="let img of usuario.imagenes" [src]="img" alt="Imagen perfil paciente">
+            </ng-container>
+
+            <!-- Especialista -->
+            <img *ngIf="usuario.perfil === 'especialista' && usuario.imagen" [src]="usuario.imagen" alt="Imagen perfil especialista">
+        </div>
+
+        <!-- DATOS A LA DERECHA -->
+        <div class="datos-lado">
+            <p><strong>Nombre:</strong> {{usuario.nombre}}</p>
+            <p><strong>Apellido:</strong> {{usuario.apellido}}</p>
+            <p><strong>Edad:</strong> {{usuario.edad}}</p>
+            <p><strong>DNI:</strong> {{usuario.dni}}</p>
+            <p><strong>Email:</strong> {{usuario.email}}</p>
+            <p><strong>Perfil:</strong> {{usuario.perfil}}</p>
+
+            <!-- PACIENTE -->
+            <p *ngIf="usuario.perfil === 'paciente'"><strong>Obra Social:</strong> {{usuario.obra_social}}</p>
+
+            <!-- ESPECIALISTA -->
+            <p *ngIf="usuario.perfil === 'especialista'"><strong>Especialidad/es:</strong> {{usuario.especialidad}}</p>
+        </div>
+        <div *ngIf="usuario.perfil === 'especialista'" class="mis-horarios">
+            <h3>🕒 Mis horarios</h3>
+
+            <div *ngFor="let esp of especialidades">
+                <h4>{{esp}}</h4>
+                <div class="horario-form">
+                <label>Día:</label>
+                <select style="border-radius: 10px;border:none; color: azure; background-color: #4ca7cc; font-size: large;" [(ngModel)]="nuevoHorario[esp].dia">
+                    <option style="font-family: consolas;" *ngFor="let d of diasSemana" [value]="d">{{d}}</option>
+                </select>
+
+                <label>Desde:</label>
+                <input style="border-radius: 10px;border:none; color: azure; background-color: #4ca7cc; font-size: large;" type="time" [(ngModel)]="nuevoHorario[esp].desde">
+
+                <label>Hasta:</label>
+                <input style="border-radius: 10px;border:none; color: azure; background-color: #4ca7cc; font-size: large;" type="time" [(ngModel)]="nuevoHorario[esp].hasta">
+
+                <button mat-stroked-button (click)="agregarHorario(esp)">Agregar</button>
+                </div>
+
+                <!-- Lista de horarios ya agregados -->
+                <ul>
+                <li *ngFor="let h of horariosPorEspecialidad[esp]">
+                    {{h.dia}} de {{h.desde}} a {{h.hasta}}
+                </li>
+                </ul>
+            </div>
+
+            <button mat-raised-button (click)="guardarHorarios()">💾 Guardar Horarios</button>
+        </div>
+
+        </mat-card-content>
+        <button mat-flat-button routerLink="/home">Volver al home</button>
+    </mat-card>
+</div>

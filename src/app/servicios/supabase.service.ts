@@ -80,7 +80,7 @@ async iniciarSesion(email: string, password: string) {
       datosUsuario.obra_social = obraSocial;
       datosUsuario.imagenes = datos.imagenes || [];
     } else if (perfil === 'especialista') {
-      datosUsuario.especialidad = especialidad;
+      datosUsuario.especialidad = Array.isArray(especialidad) ? especialidad : [especialidad];
       datosUsuario.imagen = datos.imagen || '';
       datosUsuario.aprobado = false;
     }
@@ -154,7 +154,7 @@ async iniciarSesion(email: string, password: string) {
       datosUsuario.obra_social = obraSocial;
       datosUsuario.imagenes = datos.imagenes || [];
     } else if (perfil === 'especialista') {
-      datosUsuario.especialidad = especialidad;
+      datosUsuario.especialidad = Array.isArray(especialidad) ? especialidad : [especialidad];
       datosUsuario.imagen = datos.imagen || '';
       datosUsuario.aprobado = true;
     } else if(perfil === 'admin'){
@@ -170,9 +170,7 @@ async iniciarSesion(email: string, password: string) {
 
     return data; 
   }
-
 //#endregion
-
   async getUsuarioPorUID(uid: string) {
     const { data, error } = await this.supabase
       .from('usuarios')
@@ -183,4 +181,243 @@ async iniciarSesion(email: string, password: string) {
     return { data, error };
   }
 
+  //#region MI-PERFIL
+  async guardarHorariosEspecialista(uid:string, horarios: any): Promise<void>{
+    const { data: existe } = await this.supabase.from('horarios').select('uid')
+    .eq('uid',uid).maybeSingle();
+
+    if(existe){
+      const { error } = await this.supabase.from('horarios').update({data: horarios})
+      .eq('uid', uid);
+      if(error) throw error;
+    }else{
+      const { error } = await this.supabase.from('horarios').insert([{uid, data: horarios}]);
+      if (error) throw error;
+    }
+  }
+
+  async obtenerHorariosEspecialista(uid:string): Promise<any>{
+    const { data, error} = await this.supabase.from('horarios').select('data')
+    .eq('uid',uid).single();
+
+    if (error && error.code !== 'PGRST116') throw error;
+    return data ? data.data : {};
+  }
+  //#endregion
+
+  //#region SOLICITAR TURNO
+  async getPacientes(){
+    const { data, error } = await this.supabase.from('usuarios')
+    .select('*').eq('perfil','paciente');
+    if (error) throw error;
+    return data || [];
+  }
+
+  async getEspecialistaPorEspecialidad(especialidad: string):Promise<any[]>{
+    const { data: especialistas, error } = await this.supabase
+    .from('usuarios')
+    .select('*')
+    .eq('perfil', 'especialista')
+    .eq('aprobado', true)
+    .contains('especialidad', [especialidad]);
+
+    if (error) throw error;
+
+    const resultado: any[] = [];
+
+    for(const esp of especialistas){
+      const horarios = await this.obtenerHorariosEspecialista(esp.uid);
+      if(horarios && horarios[especialidad] && horarios[especialidad].length > 0){
+        resultado.push({...esp, horarios: horarios?.[especialidad] || []});
+      }
+    }
+
+    return resultado;
+  }
+
+  async guardarTurno(turno: any): Promise<void>{
+    const { error } = await this.supabase.from('turnos').insert([turno]);
+    if (error) throw error; 
+  }
+
+  async obtenerTurnosConfirmados(especialista_uid: string, fecha: string): Promise<any[]> {
+    const { data, error } = await this.supabase
+      .from('turnos')
+      .select('desde, hasta')
+      .eq('especialista_uid', especialista_uid)
+      .eq('fecha', fecha);
+
+    if (error) throw error;
+    return data || [];
+  }
+  //#endregion
+  //#region MIS TURNOS
+  async obtenerTurnosPorPaciente(uid: string): Promise<any[]> {
+    const { data, error } = await this.supabase
+      .from('turnos')
+      .select(`
+        id,
+        especialidad,
+        fecha,
+        desde,
+        hasta,
+        estado,
+        resenia,
+        encuesta,
+        calificacion,
+        usuarios_especialista:especialista_uid(nombre, apellido)
+      `)
+      .eq('paciente_uid', uid)
+      .order('fecha', { ascending: true });
+
+    if (error) throw error;
+
+    return (data || []).map(t => {
+      const especialista = Array.isArray(t.usuarios_especialista)
+        ? t.usuarios_especialista[0]
+        : t.usuarios_especialista;
+
+      return {
+        ...t,
+        especialista_nombre: especialista
+          ? `${especialista.nombre} ${especialista.apellido}`
+          : ''
+      };
+    });
+  }
+
+  async obtenerTurnosPorEspecialista(uid: string): Promise<any[]> {
+  const { data, error } = await this.supabase
+    .from('turnos')
+    .select(`
+      id,
+      especialidad,
+      fecha,
+      desde,
+      hasta,
+      estado,
+      resenia,
+      encuesta,
+      calificacion,
+      usuarios_paciente:paciente_uid(nombre, apellido)
+      `)
+    .eq('especialista_uid', uid)
+    .order('fecha', { ascending: true });
+
+    if (error) throw error;
+
+    return (data || []).map(t => {
+      const paciente = Array.isArray(t.usuarios_paciente)
+        ? t.usuarios_paciente[0]
+        : t.usuarios_paciente;
+
+      return {
+        ...t,
+        paciente_nombre: paciente
+          ? `${paciente.nombre} ${paciente.apellido}`
+          : ''
+      };
+    });
+  }
+
+  async obtenerTurnosClinica(): Promise<any[]> {
+  const { data, error } = await this.supabase
+    .from('turnos')
+    .select(`
+      id,
+      especialidad,
+      fecha,
+      desde,
+      hasta,
+      estado,
+      comentario_cancelacion,
+      comentario_rechazo,
+      resenia,
+      encuesta,
+      calificacion,
+      usuarios_especialista:especialista_uid(nombre, apellido),
+      usuarios_paciente:paciente_uid(nombre, apellido)
+    `)
+    .order('fecha', { ascending: true });
+
+  if (error) throw error;
+
+  return (data || []).map(t => {
+    const especialista = Array.isArray(t.usuarios_especialista)
+      ? t.usuarios_especialista[0]
+      : t.usuarios_especialista;
+
+    const paciente = Array.isArray(t.usuarios_paciente)
+      ? t.usuarios_paciente[0]
+      : t.usuarios_paciente;
+
+    return {
+      ...t,
+      especialista_nombre: especialista
+        ? `${especialista.nombre} ${especialista.apellido}`
+        : '',
+      paciente_nombre: paciente
+        ? `${paciente.nombre} ${paciente.apellido}`
+        : ''
+      };
+    });
+  }
+
+
+
+  async cancelarTurno(turnoId: number, comentario: string): Promise<void> {
+    const { error } = await this.supabase
+      .from('turnos')
+      .update({ estado: 'Cancelado', comentario_cancelacion: comentario })
+      .eq('id', turnoId);
+
+    if (error) throw error;
+  }
+
+  async rechazarTurno(turnoId: number, comentario: string): Promise<void> {
+    const { error } = await this.supabase
+      .from('turnos')
+      .update({ estado: 'Rechazado', comentario_rechazo: comentario })
+      .eq('id', turnoId);
+
+    if (error) throw error;
+  }
+
+  async aceptarTurno(turnoId: number): Promise<void> {
+    const { error } = await this.supabase
+      .from('turnos')
+      .update({ estado: 'Aceptado' })
+      .eq('id', turnoId);
+
+    if (error) throw error;
+  }
+  
+  async finalizarTurno(turnoId: number, resenia: string): Promise<void> {
+    const { error } = await this.supabase
+      .from('turnos')
+      .update({ estado: 'Realizado', resenia })
+      .eq('id', turnoId);
+
+    if (error) throw error;
+  }
+
+  async completarEncuesta(turnoId: number, encuesta: any): Promise<void> {
+    const { error } = await this.supabase
+      .from('turnos')
+      .update({ encuesta })
+      .eq('id', turnoId);
+
+    if (error) throw error;
+  }
+
+  async calificarAtencion(turnoId: number, calificacion: string): Promise<void> {
+    const { error } = await this.supabase
+      .from('turnos')
+      .update({ calificacion })
+      .eq('id', turnoId);
+
+    if (error) throw error;
+  }
+
+  //#endregion
 }

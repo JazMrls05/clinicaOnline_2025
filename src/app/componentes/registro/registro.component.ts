@@ -17,10 +17,13 @@ import Swal from 'sweetalert2';
 import { SpinnerComponent } from "../spinner/spinner.component";
 import { SpinnerService } from '../../servicios/spinner.service';
 import { trigger, transition, style, animate } from '@angular/animations';
+import { RecaptchaModule, RecaptchaFormsModule } from 'ng-recaptcha';
+
 @Component({
   selector: 'app-registro',
   imports: [MatCardModule, MatSelectModule, MatInputModule, MatButtonModule, MatIconModule, RouterLink,
-    MatFormFieldModule, FormsModule, CommonModule, ReactiveFormsModule, SpinnerComponent],
+    MatFormFieldModule, FormsModule, CommonModule, ReactiveFormsModule, SpinnerComponent, RecaptchaModule,
+  RecaptchaFormsModule],
   templateUrl: './registro.component.html',
   styleUrl: './registro.component.css',
   animations: [
@@ -50,6 +53,7 @@ export class RegistroComponent {
     private router: Router, private snackBar: MatSnackBar, private spinner: SpinnerService){
       
     this.registroForm = this.fBuilder.group({
+      recaptcha: ['', Validators.required],
       perfil: ['paciente', Validators.required],
       nombre: ['', Validators.required],
       apellido: ['', Validators.required],
@@ -64,6 +68,7 @@ export class RegistroComponent {
       especialidad: [''],
       imagen:[null]
       });
+      
   }
 
   ngOnInit() {
@@ -83,6 +88,10 @@ export class RegistroComponent {
       this.registroForm.get('imagenes')?.updateValueAndValidity();
       this.registroForm.get('especialidad')?.updateValueAndValidity();
       this.registroForm.get('imagen')?.updateValueAndValidity();
+      Object.keys(this.registroForm.controls).forEach(ctrl => {
+        this.registroForm.get(ctrl)?.updateValueAndValidity();
+      });
+
 
       this.imagenesPacienteBase64 = [];
       this.imagenEspecialistaBase64 = '';
@@ -181,6 +190,12 @@ async validarDatos() {
 
       await this.supabase.registrar(datosUsuario);
 
+      if (!this.registroForm.get('recaptcha')?.value) {
+        this.mostrarMensaje('Por favor, verificá el reCAPTCHA');
+        console.error('falta captcha');
+        return;
+      }
+
       switch (datos.perfil) {
         case 'paciente':
           Swal.fire({
@@ -250,13 +265,6 @@ async validarDatos() {
     });
   }
 }
-
-
-  irA(path: string){
-    this.router.navigateByUrl(path);
-  }
-
-  
 
   seleccionarPerfil(perfil: string) {
     this.perfilSeleccionado = perfil;

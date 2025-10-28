@@ -1,0 +1,76 @@
+#div-principal{
+    background-color:#5ba3a3;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+#card-perfil {
+    width: 70%;
+    padding: 20px;
+    background-color: #f4faff;
+    border-radius: 15px;
+}
+
+.contenido-perfil {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.imagenes-lado {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.imagenes-lado img {
+    width: 180px;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+}
+
+.datos-lado {
+    flex: 1;
+}
+
+#titulo-card{
+    color:#11557d;
+    font-weight: bolder;
+    font-size: xx-large;
+}
+
+strong{
+    color:#11557d;
+    font-weight: bolder;
+    font-size: x-large;
+}
+
+p{
+    font-family: 'consolas';
+    font-size: x-large;
+}
+
+.mis-horarios {
+    margin-top: 30px;
+    background-color: #e3f2fd;
+    padding: 15px;
+    border-radius: 10px;
+    width:100%;
+    max-width:500px;
+    flex-grow: 1;
+    height: auto;
+    overflow-y: auto;
+}
+
+.horario-form {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 10px;
+}

@@ -95,10 +95,16 @@
                     Mínimo 6 caracteres
                     </mat-error>
                 </mat-form-field>
-                <div>
-                    <button mat-raised-button style="margin-top: 10px;" type="submit">✔ Aceptar</button>
-                    <button mat-raised-button style="margin-top: 10px; margin-left:10px;" routerLink="/usuarios"> 
-                    <mat-icon matSuffix>arrow_back</mat-icon>Volver</button>
+                <div style="display:flex;justify-content:center;flex-direction: column;align-items: center;">
+                    <re-captcha
+                    formControlName="recaptcha"
+                    siteKey="6LeBn_krAAAAAMBrMFOwdO6F0C_eyXdXacd11isq"
+                    ></re-captcha>
+                    <div style="margin-top: 10px;">
+                        <button mat-raised-button style="margin-top: 10px;" type="submit">✔ Aceptar</button>
+                        <button mat-raised-button style="margin-top: 10px; margin-left:10px;" routerLink="/usuarios"> 
+                        <mat-icon matSuffix>arrow_back</mat-icon>Volver</button>
+                    </div>
                 </div>
             </form>
         </mat-card-content>

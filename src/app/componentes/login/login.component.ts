@@ -85,16 +85,7 @@ async validarDatos() {
       return; 
     }
 
-    const perfil = usuarioData.perfil; 
-
-    switch (perfil) {
-      case 'admin':
-        this.irA('/usuarios');
-        break;
-      default:
-        this.irA('/home');
-        break;
-    }
+    this.irA('/home');
 
   } catch (e: any) {
     console.error(e);
@@ -119,7 +110,6 @@ async validarDatos() {
   }
 }
 
-
 toggleFav() {
   this.favOpen = !this.favOpen;
 }
@@ -131,12 +121,12 @@ autocompletarPaciente(nombre: string) {
       this.clave = 'Paciente_jaz25';
       break;
     case 'Mclovin':
-      this.email = 'juan@clinica.com';
-      this.clave = '1234';
+      this.email = 'merelesradio.07@gmail.com';
+      this.clave = 'Paciente_mclovin';
       break;
     case 'Jose':
-      this.email = 'ana@clinica.com';
-      this.clave = '1234';
+      this.email = '';
+      this.clave = '';
       break;
   }
   this.loginForm.patchValue({ email: this.email, clave: this.clave });

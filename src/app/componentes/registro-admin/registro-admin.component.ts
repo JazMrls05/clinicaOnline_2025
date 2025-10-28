@@ -16,10 +16,13 @@ import { MatIconModule } from '@angular/material/icon';
 import Swal from 'sweetalert2';
 import { SpinnerComponent } from "../spinner/spinner.component";
 import { SpinnerService } from '../../servicios/spinner.service';
+import { RecaptchaModule, RecaptchaFormsModule } from 'ng-recaptcha';
+
 @Component({
   selector: 'app-registro-admin',
   imports: [MatCardModule, MatSelectModule, MatInputModule, MatButtonModule, MatIconModule, RouterLink,
-    MatFormFieldModule, FormsModule, CommonModule, ReactiveFormsModule, SpinnerComponent],
+    MatFormFieldModule, FormsModule, CommonModule, ReactiveFormsModule, SpinnerComponent,RecaptchaModule,
+  RecaptchaFormsModule],
   templateUrl: './registro-admin.component.html',
   styleUrl: './registro-admin.component.css'
 })
@@ -39,6 +42,7 @@ export class RegistroAdminComponent {
     private router: Router, private snackBar: MatSnackBar, private spinner: SpinnerService){
       
     this.registroForm = this.fBuilder.group({
+      recaptcha: ['', Validators.required],
       perfil: ['paciente', Validators.required],
       nombre: ['', Validators.required],
       apellido: ['', Validators.required],
@@ -175,6 +179,11 @@ async validarDatos() {
 
       await this.supabase.registrarAdmin(datosUsuario);
 
+      if (!this.registroForm.get('recaptcha')?.value) {
+        this.mostrarMensaje('Por favor, verificá el reCAPTCHA');
+        return;
+      }
+
       Swal.fire({
         icon: 'success',
         title: '¡¡Usuario registrado!!',
@@ -233,8 +242,4 @@ async validarDatos() {
   }
 }
 
-
-  irA(path: string){
-    this.router.navigateByUrl(path);
-  }
 }

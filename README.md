@@ -1,59 +1,32 @@
-# NuevaClinica
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.4.
+# ¡Bienvenido a la Clínica Online!
 
-## Development server
+Una plataforma web que le permitirá tener todo el control en el manejo de su clínica. Desde el alta de diferentes tipos de usuarios, como gestión de turnos.
 
-To start a local development server, run:
+## Sectores de la aplicación
 
-```bash
-ng serve
-```
+### Bienvenida
+![ Sector Bienvenida](public/imagenes/screen_bienvenida.png)
+### Inicio de sesión
+![ Iniciar Sesion](public/imagenes/screen_login.png)
+### Registro
+![ Registro ](public/imagenes/screen_registro1.png)
+![ Registro paciente](public/imagenes/screen_registro_paciente.png)
+![ Registro especialista](public/imagenes/screen_registro_esp.png)
+### Mi perfil
+![ Perfil paciente ](public/imagenes/screen_perfil_paciente.png)
+![ Perfil especialista ](public/imagenes/screen_perfil_esp.png)
+### Mis turnos
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+### Solicitar turnos
 
-## Code scaffolding
+### Sección usuarios
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+### Turnos
 
-```bash
-ng generate component component-name
-```
+## Horarios de la clínica
+- **Lunes a Viernes**: de 8:00 a 19:00
+- **Sábado**: de 8:00 a 14:00 
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## Construcción y deploy 
+ Esta aplicación está construida con **Angular v19**; Autenticación de usuarios y gestión de datos con la base de datos de **Supabase**; y está deployada con **Firebase**

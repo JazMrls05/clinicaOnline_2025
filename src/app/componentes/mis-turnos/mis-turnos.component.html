@@ -1,0 +1,84 @@
+<app-spinner></app-spinner>
+<div id="div-fondo">
+    <!-- Filtro por especialidad -->
+    <div class="filtro-grupo">
+    <label>Especialidad:</label>
+    <button *ngFor="let esp of especialidadesUnicas"
+            [class.activo]="filtroEspecialidad === esp"
+            (click)="filtroEspecialidad = esp; filtrarTurnos()">
+        {{ esp }}
+    </button>
+    </div>
+
+    <!-- Filtro por persona (especialista o paciente) -->
+    <div class="filtro-grupo">
+    <label>{{ perfilUsuario === 'especialista' ? 'Paciente' : 'Especialista' }}:</label>
+    <button *ngFor="let nombre of perfilUsuario === 'especialista' ? pacientesUnicos : especialistasUnicos"
+            [class.activo]="filtroPersona === nombre"
+            (click)="filtroPersona = nombre; filtrarTurnos()">
+        {{ nombre }}
+    </button>
+    </div>
+    <div class="filtro-grupo">
+        <button (click)="limpiarFiltros()" class="limpiar-filtros">
+            ❌ Limpiar filtros ❌
+        </button>
+    </div>
+
+
+    <table class="tabla-turnos">
+        <thead>
+            <tr>
+            <th>Especialidad</th>
+            <th *ngIf="perfilUsuario === 'paciente' || perfilUsuario === 'admin'">Especialista</th>
+            <th *ngIf="perfilUsuario === 'especialista' || perfilUsuario === 'admin'">Paciente</th>
+
+            <th>Fecha</th>
+            <th>Hora</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let turno of turnosFiltrados">
+            <td>{{ turno.especialidad }}</td>
+            <td *ngIf="perfilUsuario === 'paciente' || perfilUsuario === 'admin'">{{ turno.especialista_nombre }}</td>
+            <td *ngIf="perfilUsuario === 'especialista' || perfilUsuario === 'admin'">{{ turno.paciente_nombre }}</td>
+            <td>{{ turno.fecha }}</td>
+            <td>{{ turno.desde }} - {{ turno.hasta }}</td>
+            <td>
+                <span class="estado" [ngClass]="turno.estado.toLowerCase()">{{ turno.estado }}</span>
+            </td>
+            <td>
+                <!-- Acciones PACIENTE -->
+                <ng-container *ngIf="perfilUsuario === 'paciente'">
+                    <button *ngIf="turno.estado !== 'Realizado'" (click)="cancelarTurno(turno)">Cancelar</button>
+                    <button *ngIf="turno.resenia" (click)="verResenia(turno)">Ver Reseña</button>
+                    <button *ngIf="turno.estado === 'Realizado' && turno.resenia && !turno.encuesta"
+                        [routerLink]="['/encuesta', turno.id]">Completar Encuesta</button>
+                    <button *ngIf="turno.estado === 'Realizado' && !turno.calificacion" (click)="calificarAtencion(turno)">Calificar Atención</button>
+                </ng-container>
+
+                <!-- Acciones ESPECIALISTA -->
+                <ng-container *ngIf="perfilUsuario === 'especialista'">
+                    <button *ngIf="!['Aceptado','Realizado','Rechazado'].includes(turno.estado)" (click)="cancelarTurno(turno)">Cancelar</button>
+                    <button *ngIf="!['Aceptado','Realizado','Cancelado'].includes(turno.estado)" (click)="rechazarTurno(turno)">Rechazar</button>
+                    <button *ngIf="!['Realizado','Cancelado','Rechazado'].includes(turno.estado)" (click)="aceptarTurno(turno)">Aceptar</button>
+                    <button *ngIf="turno.estado === 'Aceptado'" (click)="finalizarTurno(turno)">Finalizar</button>
+                    <button *ngIf="turno.resenia" (click)="verResenia(turno)">Ver Reseña</button>
+                </ng-container>
+
+                <!-- Acciones ADMIN -->
+                <ng-container *ngIf="perfilUsuario === 'admin'">
+                <button *ngIf="!['Aceptado','Realizado','Rechazado'].includes(turno.estado)" (click)="cancelarTurno(turno)">
+                    Cancelar
+                </button>
+                </ng-container>
+
+            </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <button mat-raised-button routerLink="/home" style="margin-top: 15px;"><mat-icon matSuffix>home</mat-icon>Volver al home</button>
+</div>

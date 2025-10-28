@@ -1,0 +1,53 @@
+#div-fondo{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    background-color: #5ba3a3;
+}
+
+.btn-perfil{
+    border-radius: 20px;
+    width:60%;
+    height:200px;
+    margin-bottom: 20px;
+    font-size: 60px;
+    border: none;
+    background-color:#143e3e ;
+    color: #a9e1e1;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    transition: transform 0.3s ease-in-out;
+}
+
+.btn-perfil:hover{
+    transform: scale(1.1);
+    cursor: pointer;
+}
+
+#btn-salir{
+    background-color: #264d5d;
+    color: white;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+}
+
+#favbutton-container{
+    position: fixed;
+    top: 2%;
+    right: 20px;
+    z-index: 1000;
+}
+
+h1{
+    font-size: 40px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color:#1c3c48;
+}

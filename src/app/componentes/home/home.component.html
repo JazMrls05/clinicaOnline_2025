@@ -1,1 +1,15 @@
-<p>home works!</p>
+<div id="div-fondo">
+
+    <h1>¡Bienvenido, {{usuario.nombre +' '+usuario.apellido}} !</h1>
+    <div id="favbutton-container">
+        <button id="btn-salir" (click)="salir()">
+            <mat-icon>logout</mat-icon>
+        </button>
+    </div>
+
+    <button class="btn-perfil" routerLink="/perfil">Mi perfil</button>
+    <button class="btn-perfil" *ngIf="usuario.perfil === 'paciente' || usuario.perfil === 'especialista'" routerLink="/mis-turnos">Mis Turnos</button>
+    <button class="btn-perfil" *ngIf="usuario.perfil === 'admin'" routerLink="/mis-turnos">Turnos</button>
+    <button class="btn-perfil" *ngIf="usuario.perfil === 'admin'" routerLink="/usuarios">Seccion Usuarios</button>
+    <button class="btn-perfil" *ngIf="usuario.perfil === 'paciente' || usuario.perfil === 'admin'" routerLink="/solicitar-turno">Solicitar Turno</button>
+</div>
