@@ -1,28 +1,46 @@
 
 # ¡Bienvenido a la Clínica Online!
 
-Una plataforma web que le permitirá tener todo el control en el manejo de su clínica. Desde el alta de diferentes tipos de usuarios, como gestión de turnos.
+Una plataforma web que le permitirá tener todo el control en el manejo de su clínica. Desde el alta de diferentes tipos de usuarios, como gestión de turnos. Este sistema cuenta con 3 tipos de usuario: Especialista - paciente - administrador
 
 ## Sectores de la aplicación
 
 ### Bienvenida
+En este sector se puede elegir entre acceder al sistema (Iniciar sesión) o crear un nuevo perfil (Registrarse)
 ![ Sector Bienvenida](public/imagenes/screen_bienvenida.png)
 ### Inicio de sesión
-![ Iniciar Sesion](public/imagenes/screen_login.png)
+En esta sección podés tanto dirigirte al registro si todavía no tenés una cuenta, o si ya tenés una, tenés la posibilidad de hacer un acceso rápido a tu cuenta, apretando el botón inferior a la izquierda de la página
+<img width="1920" height="921" alt="login" src="https://github.com/user-attachments/assets/b9adbe84-5d98-4bcc-80c7-500bc242da05" />
 ### Registro
+Al entrar a la sección de registro, se nos da la opción de elegir hacer un registro de Paciente o un registro de Profesional/Especialista. 
 ![ Registro ](public/imagenes/screen_registro1.png)
 ![ Registro paciente](public/imagenes/screen_registro_paciente.png)
 ![ Registro especialista](public/imagenes/screen_registro_esp.png)
+Cualquiera de los dos registros pasa por la verificación obligatoria de reCaptcha.
+### Home
+Dependiendo del perfil con el que ingresemos, el home nos mostrará los botones para acceder a las distintas secciones con las respectivas funciones
+<img width="1920" height="922" alt="home-admin" src="https://github.com/user-attachments/assets/15f329e9-927e-4cd0-9d77-0fa1647d4d0d" />
+<img width="1919" height="921" alt="home-paciente" src="https://github.com/user-attachments/assets/4d9917c0-f107-46ab-8bc0-8dc28fbc8df4" />
+<img width="1920" height="922" alt="home-esp" src="https://github.com/user-attachments/assets/93f85d70-9d6f-4fc4-9f57-5168b6523e36" />
 ### Mi perfil
-![ Perfil paciente ](public/imagenes/screen_perfil_paciente.png)
-![ Perfil especialista ](public/imagenes/screen_perfil_esp.png)
-### Mis turnos
-
+Esta sección nos muestra una visualización de nuestros datos ingresados al sistema.
+<img width="1920" height="915" alt="perfil-paciente" src="https://github.com/user-attachments/assets/1b7a8b34-9faf-4eaf-b843-d188a529f708" />
+En el caso de un perfil Especialista, tenemos el sub-sector Mis horarios, donde podemos cargar la disponibilidad de día y hora para las especialidades con las que contamos
+<img width="1920" height="919" alt="perfil-esp" src="https://github.com/user-attachments/assets/3bbc83b3-5ce9-4ab6-9481-1469cfdbfd77" />
 ### Solicitar turnos
-
+En esta sección el Paciente selecciona los campos para solicitar el turno de la especialidad que desee. En caso de ser perfil Administrador, se puede seleccionar el paciente para asignarle el turno 
+<img width="1920" height="918" alt="solicitar-turno" src="https://github.com/user-attachments/assets/bcd0dbe2-1027-4f35-b974-43d7a747955a" />
+### Mis turnos
+Esta sección nos muestra los turnos solicitados con sus estados, y acciones que podemos realizar al respecto. En caso de que un Especialista finalize un turno, debe escribir los datos para la historia clínica y debe escribir una reseña obligatoriamente.
+<img width="1920" height="919" alt="turnos-paciente" src="https://github.com/user-attachments/assets/59379c0d-c77a-466a-be72-cbaf7405a1e8" />
+<img width="1920" height="920" alt="turnos-esp" src="https://github.com/user-attachments/assets/1d29e11c-7cb8-41c0-8695-87298bc43d9c" />
 ### Sección usuarios
-
-### Turnos
+A esta sección solo puede entrar el perfil Administrador, y nos muestra un listado de usuarios registrados. En el caso de especialistas, podemos habilitar o deshabilitar su cuenta. En el caso de los pacientes, podemos ver su historia cliníca.
+Además, también tenemos la opción de registrar una cuenta con el perfil que queramos, y cuando creamos un especialista, se registra con la cuenta ya habilitada.
+<img width="1920" height="921" alt="seecion-usuarios" src="https://github.com/user-attachments/assets/607a7642-9846-461f-a0e3-f4751e91019a" />
+### Sección pacientes
+A esta sección solo puede entrar un perfil Especialista: este puede seleccionar un paciente, que ya se haya atendido con ese especialista, y puede ver su historial clínico
+<img width="1920" height="921" alt="seccion-pacientes" src="https://github.com/user-attachments/assets/cfaf90ea-ee92-4b97-a958-6f3c13228e3c" />
 
 ## Horarios de la clínica
 - **Lunes a Viernes**: de 8:00 a 19:00
