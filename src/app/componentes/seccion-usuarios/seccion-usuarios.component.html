@@ -2,7 +2,7 @@
 <div id="div-fondo">
     <h1 style="color:rgb(183, 231, 251)">| Sección · Usuarios |</h1>
     <div class="tabla-scroll">
-        <table mat-table [dataSource]= "usuariosLista" class="mat-elevation-z8">
+        <table mat-table [dataSource]= "usuariosLista">
 
         <ng-container matColumnDef="perfil">
             <th mat-header-cell *matHeaderCellDef> Perfil </th>
@@ -47,20 +47,43 @@
             </td>
         </ng-container>
 
-        <tr mat-header-row *matHeaderRowDef="['perfil', 'nombre', 'apellido', 'edad','dni', 'email','habilitado']"></tr>
-        <tr mat-row *matRowDef="let row; columns: ['perfil', 'nombre', 'apellido', 'edad','dni', 'email','habilitado']"></tr>
+        <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef> Acciones </th>
+            <td mat-cell *matCellDef="let u">
+            <button mat-button *ngIf="u.perfil==='paciente'" (click)="mostrarHistoria(u)">
+                Ver Historia
+            </button>
+            </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="['perfil', 'nombre', 'apellido', 'edad','dni', 'email','habilitado','acciones']"></tr>
+        <tr mat-row *matRowDef="let row; columns: ['perfil', 'nombre', 'apellido', 'edad','dni', 'email','habilitado','acciones']"></tr>
             
         </table>
     </div>
     <mat-paginator style="margin-top: 10px;" [pageSizeOptions]="[5, 10]" showFirstLastButtons></mat-paginator>
-    
-    <div>
-        <button mat-raised-button style="margin-top: 10px; margin-left:10px;" routerLink="/registro-admin"> 
-        <mat-icon matSuffix>person_add</mat-icon>Añadir nuevo usuario</button>
-        
-        <button mat-raised-button style="margin-top: 10px; margin-left:10px;" routerLink="/login"> 
-        <mat-icon matSuffix>logout</mat-icon>Cerrar Sesión</button>
+    <div *ngIf="verHistoria && pacienteSeleccionado" @fadeInOut>
+        <app-historia-clinica 
+            [paciente]="pacienteSeleccionado" 
+            [historiasClinicas]="historiasPaciente">
+        </app-historia-clinica>
+        <button mat-flat-button (click)="verHistoria=false" style="margin-top: 15px;margin-left: 10px;">
+            Volver al listado
+        </button>
     </div>
-    
+    <div id="div-botones">
+        <button mat-raised-button  routerLink="/registro-admin"> 
+            <mat-icon matSuffix>person_add</mat-icon>Añadir nuevo usuario
+        </button>
+
+        <button mat-raised-button (click)="descargarExcelDatos()">
+            <mat-icon>file_download</mat-icon> Descargar Excel
+        </button>
+        
+        <button mat-raised-button routerLink="/home" > 
+            <mat-icon matSuffix>home</mat-icon>
+            Volver al Home
+        </button>
+    </div>
     
 </div>

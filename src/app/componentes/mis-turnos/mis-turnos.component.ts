@@ -169,28 +169,100 @@ export class MisTurnosComponent implements OnInit {
   }
 
   async finalizarTurno(turno: any) {
-    const { value: resenia } = await Swal.fire({
+    const { value: formValues } = await Swal.fire({
       title: 'Finalizar turno',
-      input: 'textarea',
-      inputLabel: 'Ingresá una reseña o diagnóstico',
-      inputPlaceholder: 'Escribí tu comentario...',
+      html: `
+        <div style="display:flex;flex-direction:column;gap:8px;text-align:left">
+          <label>Peso (kg)</label>
+          <input id="peso" type="number" placeholder="Ej: 70">
+          <label>Altura (cm)</label>
+          <input id="altura" type="number" placeholder="Ej: 175">
+          <label>Temperatura (°C)</label>
+          <input id="temperatura" type="number" placeholder="Ej: 36.5">
+          <label>Presión arterial</label>
+          <input id="presion" type="text" placeholder="Ej: 120/80">
+          <label>Datos dinámicos (opcional)</label>
+          <div id="dinamicosContainer">
+            <div class="dinamicoRow">
+              <input class="clave" placeholder="Dato">
+              <input class="valor" placeholder="Valor">
+            </div>
+          </div>
+          <button type="button" id="agregarDinamico">+ Agregar dato</button>
+        </div>
+      `,
+      didOpen: () => {
+        const btn = document.getElementById('agregarDinamico');
+        btn?.addEventListener('click', () => {
+          const container = document.getElementById('dinamicosContainer');
+          const div = document.createElement('div');
+          div.className = 'dinamicoRow';
+          div.innerHTML = `<input class="clave" placeholder="Dato">
+                          <input class="valor" placeholder="Valor">`;
+          container?.appendChild(div);
+        });
+      },
+      focusConfirm: false,
       showCancelButton: true,
-      confirmButtonText: 'Finalizar turno',
-      heightAuto:false
+      confirmButtonText: 'Guardar historia clínica',
+      heightAuto: false,
+      preConfirm: () => {
+        const presion = (document.getElementById('presion') as HTMLInputElement).value;
+        if (!/^\d+\/\d+$/.test(presion)) {
+          Swal.showValidationMessage('La presión debe tener formato: número/número');
+          return false;
+        }
+
+        const dinamicosElems = Array.from(document.querySelectorAll('.dinamicoRow'));
+        const dinamicos = dinamicosElems.map(row => {
+          const clave = (row.querySelector('.clave') as HTMLInputElement).value;
+          const valor = (row.querySelector('.valor') as HTMLInputElement).value;
+          return clave && valor ? { [clave]: valor } : null; 
+        }).filter(d => d !== null);
+
+        return {
+          peso: parseFloat((document.getElementById('peso') as HTMLInputElement).value),
+          altura: parseFloat((document.getElementById('altura') as HTMLInputElement).value),
+          temperatura: parseFloat((document.getElementById('temperatura') as HTMLInputElement).value),
+          presion,
+          dinamicos
+        };
+      }
     });
 
-    if (!resenia) return;
+    if (!formValues) return;
+
     this.spinner.mostrar();
-    await this.supabase.finalizarTurno(turno.id, resenia);
+    await this.supabase.guardarHistoriaClinica(turno.id, formValues);
+
+    const { value: resenia } = await Swal.fire({
+      title: 'Reseña del paciente',
+      input: 'textarea',
+      inputLabel: 'Ingresá la reseña para el paciente',
+      inputPlaceholder: 'Escribí tu reseña...',
+      inputValidator: (value) => !value ? 'Debés escribir una reseña' : null,
+      showCancelButton: false,
+      confirmButtonText: 'Guardar reseña',
+      heightAuto: false
+    });
+
+    if (!resenia) {
+      this.spinner.ocultar();
+      return;
+    }
+
+    await this.supabase.guardarResenia(turno.id, resenia);
     await this.cargarTurnos();
     this.spinner.ocultar();
 
     Swal.fire({
-    title: 'Turno finalizado',
-    icon: 'success',
-    heightAuto: false
+      title: 'Turno finalizado y reseña guardada',
+      icon: 'success',
+      heightAuto: false
     });
   }
+
+
 
   verResenia(turno: any) {
     Swal.fire({

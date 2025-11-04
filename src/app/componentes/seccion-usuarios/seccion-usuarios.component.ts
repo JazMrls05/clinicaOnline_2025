@@ -18,21 +18,44 @@ import { SupabaseService } from '../../servicios/supabase.service';
 import Swal from 'sweetalert2';
 import { SpinnerService } from '../../servicios/spinner.service';
 import { SpinnerComponent } from "../spinner/spinner.component";
+import { HistoriaClinicaComponent } from '../historia-clinica/historia-clinica.component';
+import { trigger, style, animate, transition } from '@angular/animations';
+
+import * as XLSX from 'xlsx';
+import { saveAs } from 'file-saver';
+
 
 @Component({
   selector: 'app-seccion-usuarios',
   imports: [MatTableModule, CommonModule, MatIconModule, RouterLink, MatButtonModule,
     MatSlideToggleModule, MatCardModule, MatFormFieldModule, ReactiveFormsModule, FormsModule, MatInputModule, SpinnerComponent,
-    MatPaginatorModule],
+    MatPaginatorModule, HistoriaClinicaComponent],
   templateUrl: './seccion-usuarios.component.html',
-  styleUrl: './seccion-usuarios.component.css'
-})
+  styleUrl: './seccion-usuarios.component.css',
+  animations: [
+    trigger('fadeInOut', [
+      transition(':enter', [   // Cuando aparece
+        style({ opacity: 0 }),
+        animate('300ms ease-in', style({ opacity: 1 }))
+      ]),
+      transition(':leave', [   // Cuando desaparece
+        animate('300ms ease-out', style({ opacity: 0 }))
+      ])
+      ])
+    ]
+  })
+
 export class SeccionUsuariosComponent implements OnInit {
 
   usuariosLista = new MatTableDataSource<any>([]);
-
+  historiasPaciente: any[] = [];
   adminForm!: FormGroup;
   imagenAdminBase64 = '';
+  usuarioSeleccionado: any = null;
+  verHistoriaFlag= false;
+
+  verHistoria: boolean = false;
+  pacienteSeleccionado: any = null;
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
@@ -52,19 +75,38 @@ export class SeccionUsuariosComponent implements OnInit {
       });
   }
 
-async ngOnInit() {
-  this.spinner.mostrar();
-  try {
-    const usuarios = await this.supabase.obtenerUsuarios();
-    this.usuariosLista.data = usuarios;
-    this.usuariosLista.paginator = this.paginator;
-  } catch (error) {
-    console.error('Error al obtener usuarios:', error);
-    this.mostrarMensaje('Error al cargar usuarios');
-  } finally {
-    this.spinner.ocultar();
+  async ngOnInit() {
+    this.spinner.mostrar();
+    try {
+      const usuarios = await this.supabase.obtenerUsuarios();
+      this.usuariosLista.data = usuarios;
+      this.usuariosLista.paginator = this.paginator;
+    } catch (error) {
+      console.error('Error al obtener usuarios:', error);
+      this.mostrarMensaje('Error al cargar usuarios');
+    } finally {
+      this.spinner.ocultar();
+    }
   }
-}
+
+  async mostrarHistoria(paciente: any) {
+    this.spinner.mostrar();
+    try {
+      this.pacienteSeleccionado = paciente;
+      this.historiasPaciente = await this.supabase.getHistoriasPorPaciente(paciente.uid);
+      this.verHistoria = true;
+    } catch (error) {
+      console.error('Error al cargar historia:', error);
+      this.mostrarMensaje('No se pudieron cargar las historias');
+    } finally {
+      this.spinner.ocultar();
+    }
+  }
+
+  cerrarHistoria() {
+    this.verHistoriaFlag = false;
+    this.usuarioSeleccionado = null;
+  }
 
   //Sección usuarios TABLA
   async cambiarEstadoEspecialista(usuario: any){
@@ -82,7 +124,6 @@ async ngOnInit() {
     }
   }
 
-  // // EXTRA
   mostrarMensaje(mensaje: string, duracionMs: number = 3000) {
     this.snackBar.open(mensaje, 'Cerrar', {
       duration: duracionMs,
@@ -90,4 +131,30 @@ async ngOnInit() {
       verticalPosition: 'bottom'
     });
   }
+
+  descargarExcelDatos() {
+  if (!this.usuariosLista.data.length) return;
+
+  // Convertir los datos a un formato plano
+  const data = this.usuariosLista.data.map(u => ({
+    Perfil: u.perfil,
+    Nombre: u.nombre,
+    Apellido: u.apellido,
+    Edad: u.edad,
+    DNI: u.dni,
+    Email: u.email,
+    Habilitado: u.perfil === 'especialista' ? (u.aprobado ? 'Sí' : 'No') : '-'
+  }));
+
+  // Crear hoja de cálculo
+  const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(data);
+  const wb: XLSX.WorkBook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Usuarios');
+
+  // Generar archivo
+  const excelBuffer: any = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+  const blob = new Blob([excelBuffer], { type: 'application/octet-stream' });
+  saveAs(blob, `Usuarios_${new Date().toLocaleDateString()}.xlsx`);
+}
+
 }

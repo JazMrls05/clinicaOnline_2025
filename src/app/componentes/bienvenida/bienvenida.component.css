@@ -1,6 +1,9 @@
 #div-fondo{
     height:100%;
-    background-color: #5ba3a3;
+    background-image: url('../../../assets/fondolindo.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
 }
 
 #div-navbar{

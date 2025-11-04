@@ -1,0 +1,52 @@
+<h2>Historia Clínica de {{paciente.nombre}} {{paciente.apellido}}</h2>
+
+<table mat-table [dataSource]="dataSource" *ngIf="historiasClinicas.length > 0">
+    <ng-container matColumnDef="fechaHora">
+        <th mat-header-cell *matHeaderCellDef>Fecha y Hora</th>
+        <td mat-cell *matCellDef="let h">{{h.fechaHora}}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="especialidad">
+        <th mat-header-cell *matHeaderCellDef>Especialidad</th>
+        <td mat-cell *matCellDef="let h">{{h.especialidad}}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="especialista">
+        <th mat-header-cell *matHeaderCellDef>Especialista</th>
+        <td mat-cell *matCellDef="let h">{{h.especialista || 'No asignado'}}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="peso">
+        <th mat-header-cell *matHeaderCellDef>Peso</th>
+        <td mat-cell *matCellDef="let h">{{h.peso}} kg</td>
+    </ng-container>
+
+    <ng-container matColumnDef="altura">
+        <th mat-header-cell *matHeaderCellDef>Altura</th>
+        <td mat-cell *matCellDef="let h">{{h.altura}} cm</td>
+    </ng-container>
+
+    <ng-container matColumnDef="temperatura">
+        <th mat-header-cell *matHeaderCellDef>Temperatura</th>
+        <td mat-cell *matCellDef="let h">{{h.temperatura}} °C</td>
+    </ng-container>
+
+    <ng-container matColumnDef="presion">
+        <th mat-header-cell *matHeaderCellDef>Presión</th>
+        <td mat-cell *matCellDef="let h">{{h.presion}}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="dinamicos">
+        <th mat-header-cell *matHeaderCellDef>Datos Dinámicos</th>
+        <td mat-cell *matCellDef="let h">
+        <div *ngFor="let d of h.dinamicos">{{d.clave}}: {{d.valor}}</div>
+        </td>
+    </ng-container>
+
+  <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+  <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+</table>
+
+<button mat-raised-button (click)="generarPDFCompleto()" style="margin-top: 15px;">
+    Descargar en PDF
+</button>

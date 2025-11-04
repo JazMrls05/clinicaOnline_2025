@@ -8,6 +8,8 @@ import { RegistroAdminComponent } from './componentes/registro-admin/registro-ad
 import { MiPerfilComponent } from './componentes/mi-perfil/mi-perfil.component';
 import { SolicitarTurnoComponent } from './componentes/solicitar-turno/solicitar-turno.component';
 import { MisTurnosComponent } from './componentes/mis-turnos/mis-turnos.component';
+import { SeccionPacientesComponent } from './componentes/seccion-pacientes/seccion-pacientes.component';
+import { HistoriaClinicaComponent } from './componentes/historia-clinica/historia-clinica.component';
 
 export const routes: Routes = [
     {
@@ -49,5 +51,13 @@ export const routes: Routes = [
     {
         path:'mis-turnos',
         component:MisTurnosComponent
+    },
+    {
+        path:'pacientes',
+        component:SeccionPacientesComponent
+    },
+    {
+        path:'historias',
+        component:HistoriaClinicaComponent
     },
 ];

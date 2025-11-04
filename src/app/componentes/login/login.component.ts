@@ -68,10 +68,10 @@ async validarDatos() {
     const user = data.user;
     if (!user) throw new Error('No se pudo obtener el usuario autenticado');
 
-    const { data: usuarioData, error: usuarioError } = await this.supabase
+    const { data: usuarioData } = await this.supabase
       .getUsuarioPorUID(user.id);
 
-    if (usuarioError || !usuarioData) {
+    if (!usuarioData) {
       throw new Error('No se pudo obtener el perfil del usuario');
     }
 

@@ -178,7 +178,8 @@ async iniciarSesion(email: string, password: string) {
       .eq('uid', uid)
       .single();
 
-    return { data, error };
+    if (error) throw error;
+    return { data };
   }
 
   //#region MI-PERFIL
@@ -419,5 +420,115 @@ async iniciarSesion(email: string, password: string) {
     if (error) throw error;
   }
 
+  async guardarResenia(turnoId: string, resenia: string): Promise<void> {
+    const { error } = await this.supabase
+      .from('turnos')
+      .update({ resenia })
+      .eq('id', turnoId);
+
+    if (error) throw error;
+  }
+
   //#endregion
+
+  //#region HISTORIAL CLIN.
+
+  async getPacientesAtendidos(especialista_uid: string): Promise<any[]> {
+    const { data, error } = await this.supabase
+      .from('turnos')
+      .select('paciente_uid')
+      .eq('especialista_uid', especialista_uid)
+      .eq('estado', 'Realizado')
+      .not('paciente_uid', 'is', null);
+
+    if (error) throw error;
+    const uids = Array.from(new Set((data || []).map((d: any) => d.paciente_uid)));
+    if (uids.length === 0) return [];
+
+    const { data: usuarios, error: err2 } = await this.supabase
+      .from('usuarios')
+      .select('uid, nombre, apellido')
+      .in('uid', uids);
+
+    if (err2) throw err2;
+    return usuarios || [];
+  }
+
+  // Obtener historias clínicas de un paciente atendido por este especialista
+  async getHistoriasPorPaciente(paciente_uid: string): Promise<any[]> {
+    const { data: turnos, error: errorTurnos } = await this.supabase
+      .from('turnos')
+      .select('id, fecha, desde, hasta, especialidad, especialista_uid, peso, altura, temperatura, presion, dinamicos')
+      .eq('paciente_uid', paciente_uid)
+      .eq('estado', 'Realizado')
+      .order('fecha', { ascending: true });
+
+    if (errorTurnos) throw errorTurnos;
+
+    const historias = [];
+
+    for (const t of turnos) {
+      // Parsear datos dinámicos
+      let dinamicosParseados: any[] = [];
+      try {
+        if (typeof t.dinamicos === 'string') {
+          const obj = JSON.parse(t.dinamicos);
+          dinamicosParseados = Object.entries(obj).map(([clave, valor]) => ({ clave, valor }));
+        } else if (Array.isArray(t.dinamicos)) {
+          dinamicosParseados = t.dinamicos.map((d: any) =>
+            typeof d === 'object'
+              ? { clave: Object.keys(d)[0], valor: Object.values(d)[0] }
+              : { clave: 'Dato', valor: d }
+          );
+        } else if (typeof t.dinamicos === 'object' && t.dinamicos !== null) {
+          dinamicosParseados = Object.entries(t.dinamicos).map(([clave, valor]) => ({ clave, valor }));
+        }
+      } catch {
+        dinamicosParseados = [];
+      }
+
+      // Obtener nombre del especialista
+      let nombreEspecialista = 'No asignado';
+      if (t.especialista_uid) {
+        const { data: espData, error: espError } = await this.supabase
+          .from('usuarios')
+          .select('nombre, apellido')
+          .eq('uid', t.especialista_uid)
+          .single();
+
+        if (!espError && espData) {
+          nombreEspecialista = `${espData.nombre} ${espData.apellido}`;
+        }
+      }
+
+      historias.push({
+        ...t,
+        fechaHora: `${t.fecha} ${t.desde} - ${t.hasta}`,
+        dinamicos: dinamicosParseados,
+        especialista: nombreEspecialista
+      });
+    }
+
+    return historias;
+  }
+
+  // Guardar la historia clínica dentro de un turno (cuando el espec finaliza)
+  async guardarHistoriaClinica(turnoId: number, historia: any): Promise<void> {
+    const { error } = await this.supabase
+      .from('turnos')
+      .update({
+        peso: historia.peso,
+        altura: historia.altura,
+        temperatura: historia.temperatura,
+        presion: historia.presion,
+        dinamicos: historia.dinamicos,
+        estado: 'Realizado'
+      })
+      .eq('id', turnoId);
+
+    if (error) throw error;
+  }
+
+  //#endregion
+
 }

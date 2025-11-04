@@ -1,5 +1,8 @@
 #div-principal{
-    background-color:#5ba3a3;
+    background-image: url('../../../assets/fondolindo.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
     height: 100vh;
     display: flex;
     flex-direction: column;
@@ -10,7 +13,7 @@
 #card-perfil {
     width: 70%;
     padding: 20px;
-    background-color: #f4faff;
+    background-color: #f4faff80;
     border-radius: 15px;
 }
 

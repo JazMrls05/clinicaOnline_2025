@@ -12,17 +12,34 @@ import Swal from 'sweetalert2';
 import { SupabaseService } from '../../servicios/supabase.service';
 import { SpinnerComponent } from "../spinner/spinner.component";
 import { SpinnerService } from '../../servicios/spinner.service';
+import { HistoriaClinicaComponent } from "../historia-clinica/historia-clinica.component";
+
+import { trigger, style, animate, transition } from '@angular/animations';
 
 @Component({
   selector: 'app-mi-perfil',
+  standalone:true,
   imports: [MatCardModule, MatButtonModule, CommonModule, MatIconModule, MatInputModule,
-    RouterLink, FormsModule, SpinnerComponent],
+    RouterLink, FormsModule, SpinnerComponent, HistoriaClinicaComponent],
   templateUrl: './mi-perfil.component.html',
-  styleUrl: './mi-perfil.component.css'
-})
+  styleUrl: './mi-perfil.component.css',
+  animations: [
+    trigger('fadeInOut', [
+      transition(':enter', [   // Cuando aparece
+        style({ opacity: 0 }),
+        animate('300ms ease-in', style({ opacity: 1 }))
+      ]),
+      transition(':leave', [   // Cuando desaparece
+        animate('300ms ease-out', style({ opacity: 0 }))
+      ])
+      ])
+    ]
+  })
 export class MiPerfilComponent implements OnInit {
 
   usuario: any = null;
+  verHistoria = false;
+  historiasClinicas: any[] = [];
   diasSemana = ['Lunes', 'Martes','Miércoles','Jueves','Viernes','Sábado'];
   especialidades: string[] = [];
   horariosPorEspecialidad: {[esp: string]: any[]} = {};
@@ -37,11 +54,11 @@ export class MiPerfilComponent implements OnInit {
 
     const { data } = await this.supabase.getUsuarioPorUID(usuarioActual.id);
     this.usuario = data;
+    console.log(this.usuario);
 
     if (this.usuario?.perfil === 'especialista') {
       let espRaw = this.usuario.especialidad;
 
-      // Si viene como string tipo JSON, parsealo
       if (typeof espRaw === 'string') {
         try {
           const parsed = JSON.parse(espRaw);
@@ -70,6 +87,14 @@ export class MiPerfilComponent implements OnInit {
     }
     this.spinner.ocultar();
   }
+    async mostrarHistoria() {
+      if (!this.usuario?.uid) return;
+      this.verHistoria = true;
+      this.spinner.mostrar();
+      this.historiasClinicas = await this.supabase.getHistoriasPorPaciente(this.usuario.uid);
+      this.spinner.ocultar();
+    }
+
 
   agregarHorario(especialidad: string) {
     const nuevo = this.nuevoHorario[especialidad];

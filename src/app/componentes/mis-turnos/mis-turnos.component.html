@@ -52,25 +52,24 @@
             <td>
                 <!-- Acciones PACIENTE -->
                 <ng-container *ngIf="perfilUsuario === 'paciente'">
-                    <button *ngIf="turno.estado !== 'Realizado'" (click)="cancelarTurno(turno)">Cancelar</button>
+                    <button *ngIf="!['Realizado','Cancelado'].includes(turno.estado)" (click)="cancelarTurno(turno)">Cancelar</button>
                     <button *ngIf="turno.resenia" (click)="verResenia(turno)">Ver Reseña</button>
-                    <button *ngIf="turno.estado === 'Realizado' && turno.resenia && !turno.encuesta"
-                        [routerLink]="['/encuesta', turno.id]">Completar Encuesta</button>
+                    <button *ngIf="turno.estado === 'Realizado' && turno.resenia && !turno.encuesta" (click)="completarEncuesta(turno)">Completar Encuesta</button>
                     <button *ngIf="turno.estado === 'Realizado' && !turno.calificacion" (click)="calificarAtencion(turno)">Calificar Atención</button>
                 </ng-container>
 
                 <!-- Acciones ESPECIALISTA -->
                 <ng-container *ngIf="perfilUsuario === 'especialista'">
-                    <button *ngIf="!['Aceptado','Realizado','Rechazado'].includes(turno.estado)" (click)="cancelarTurno(turno)">Cancelar</button>
-                    <button *ngIf="!['Aceptado','Realizado','Cancelado'].includes(turno.estado)" (click)="rechazarTurno(turno)">Rechazar</button>
-                    <button *ngIf="!['Realizado','Cancelado','Rechazado'].includes(turno.estado)" (click)="aceptarTurno(turno)">Aceptar</button>
+                    <button *ngIf="!['Aceptado','Realizado','Rechazado','Cancelado'].includes(turno.estado)" (click)="cancelarTurno(turno)">Cancelar</button>
+                    <button *ngIf="!['Aceptado','Realizado','Cancelado','Rechazado'].includes(turno.estado)" (click)="rechazarTurno(turno)">Rechazar</button>
+                    <button *ngIf="!['Realizado','Cancelado','Rechazado','Aceptado'].includes(turno.estado)" (click)="aceptarTurno(turno)">Aceptar</button>
                     <button *ngIf="turno.estado === 'Aceptado'" (click)="finalizarTurno(turno)">Finalizar</button>
                     <button *ngIf="turno.resenia" (click)="verResenia(turno)">Ver Reseña</button>
                 </ng-container>
 
                 <!-- Acciones ADMIN -->
                 <ng-container *ngIf="perfilUsuario === 'admin'">
-                <button *ngIf="!['Aceptado','Realizado','Rechazado'].includes(turno.estado)" (click)="cancelarTurno(turno)">
+                <button *ngIf="!['Aceptado','Realizado','Rechazado', 'Cancelado'].includes(turno.estado)" (click)="cancelarTurno(turno)">
                     Cancelar
                 </button>
                 </ng-container>
