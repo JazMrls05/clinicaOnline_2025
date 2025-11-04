@@ -1,9 +1,7 @@
-import { Component, Input, OnInit, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatButtonModule } from '@angular/material/button';
-import { SupabaseService } from '../../servicios/supabase.service';
 
 // @ts-ignore
 import pdfMake from 'pdfmake/build/pdfmake';
@@ -21,7 +19,7 @@ export class HistoriaClinicaComponent {
   @Input() paciente: any;
   @Input() historiasClinicas: any[] = [];
 
-  displayedColumns = ['fechaHora', 'especialidad', 'especialista','peso', 'altura', 'temperatura', 'presion', 'dinamicos'];
+  displayedColumns = ['fechaHora', 'especialidad', 'especialista','peso', 'altura', 'temperatura', 'presion', 'dinamicos','resenia'];
   dataSource = new MatTableDataSource<any>();
 
   ngOnChanges() {
@@ -54,6 +52,7 @@ export class HistoriaClinicaComponent {
           { text: `Presión: ${h.presion}` },
           { text: 'Datos adicionales:', bold: true },
           ...(h.dinamicos || []).map((d: any) => ({ text: `${d.clave}: ${d.valor}` })),
+          { text: `Reseña: ${h.resenia}` },
           { text: '--------------------------------------' }
         ])
       ],

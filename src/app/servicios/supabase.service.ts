@@ -458,7 +458,7 @@ async iniciarSesion(email: string, password: string) {
   async getHistoriasPorPaciente(paciente_uid: string): Promise<any[]> {
     const { data: turnos, error: errorTurnos } = await this.supabase
       .from('turnos')
-      .select('id, fecha, desde, hasta, especialidad, especialista_uid, peso, altura, temperatura, presion, dinamicos')
+      .select('id, fecha, desde, hasta, especialidad, especialista_uid, peso, altura, temperatura, presion, dinamicos,resenia')
       .eq('paciente_uid', paciente_uid)
       .eq('estado', 'Realizado')
       .order('fecha', { ascending: true });

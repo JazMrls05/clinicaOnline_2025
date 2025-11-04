@@ -49,9 +49,14 @@
             </td>
         </ng-container>
 
+        <ng-container matColumnDef="resenia">
+            <th mat-header-cell *matHeaderCellDef>Reseña</th>
+            <td mat-cell *matCellDef="let h">{{ h.resenia }}</td>
+        </ng-container>
 
-        <tr mat-header-row *matHeaderRowDef="['fechaHora','especialidad','especialista','peso','altura','temperatura','presion','dinamicos']"></tr>
-        <tr mat-row *matRowDef="let row; columns: ['fechaHora','especialidad','especialista','peso','altura','temperatura','presion','dinamicos'];"></tr>
+
+        <tr mat-header-row *matHeaderRowDef="['fechaHora','especialidad','especialista','peso','altura','temperatura','presion','dinamicos','resenia']"></tr>
+        <tr mat-row *matRowDef="let row; columns: ['fechaHora','especialidad','especialista','peso','altura','temperatura','presion','dinamicos','resenia'];"></tr>
 
     </table>
     <mat-paginator [pageSizeOptions]="[5, 10, 15]" showFirstLastButtons></mat-paginator>
