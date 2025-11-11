@@ -23,17 +23,17 @@ Dependiendo del perfil con el que ingresemos, el home nos mostrará los botones 
 <img width="1919" height="921" alt="home-paciente" src="https://github.com/user-attachments/assets/4d9917c0-f107-46ab-8bc0-8dc28fbc8df4" />
 <img width="1920" height="922" alt="home-esp" src="https://github.com/user-attachments/assets/93f85d70-9d6f-4fc4-9f57-5168b6523e36" />
 ### Mi perfil
-Esta sección nos muestra una visualización de nuestros datos ingresados al sistema.
-<img width="1920" height="915" alt="perfil-paciente" src="https://github.com/user-attachments/assets/1b7a8b34-9faf-4eaf-b843-d188a529f708" />
+Esta sección nos muestra una visualización de nuestros datos ingresados al sistema. Con la opción de poder ver nuestro historial clínica, y si quisieramos, la posibilidad de descargarlo en formato PDF
+<img width="1920" height="1080" alt="perfil-paciente" src="https://github.com/user-attachments/assets/0abe19a2-9023-4600-a482-2469d600f802" />
 En el caso de un perfil Especialista, tenemos el sub-sector Mis horarios, donde podemos cargar la disponibilidad de día y hora para las especialidades con las que contamos
 <img width="1920" height="919" alt="perfil-esp" src="https://github.com/user-attachments/assets/3bbc83b3-5ce9-4ab6-9481-1469cfdbfd77" />
 ### Solicitar turnos
 En esta sección el Paciente selecciona los campos para solicitar el turno de la especialidad que desee. En caso de ser perfil Administrador, se puede seleccionar el paciente para asignarle el turno 
-<img width="1920" height="918" alt="solicitar-turno" src="https://github.com/user-attachments/assets/bcd0dbe2-1027-4f35-b974-43d7a747955a" />
+<img width="1920" height="918" alt="solicitar-turno" src="https://github.com/user-attachments/assets/3084d6d5-e537-4773-bc4a-186709da11bb" />
 ### Mis turnos
 Esta sección nos muestra los turnos solicitados con sus estados, y acciones que podemos realizar al respecto. En caso de que un Especialista finalize un turno, debe escribir los datos para la historia clínica y debe escribir una reseña obligatoriamente.
-<img width="1920" height="919" alt="turnos-paciente" src="https://github.com/user-attachments/assets/59379c0d-c77a-466a-be72-cbaf7405a1e8" />
-<img width="1920" height="920" alt="turnos-esp" src="https://github.com/user-attachments/assets/1d29e11c-7cb8-41c0-8695-87298bc43d9c" />
+<img width="1920" height="922" alt="turnos-paciente" src="https://github.com/user-attachments/assets/2fba3591-bcf7-4b4f-8b48-58ffa2a07f08" />
+<img width="1920" height="920" alt="turnos-esp" src="https://github.com/user-attachments/assets/418bee65-76e1-4138-a9cc-090965813c71" />
 ### Sección usuarios
 A esta sección solo puede entrar el perfil Administrador, y nos muestra un listado de usuarios registrados. En el caso de especialistas, podemos habilitar o deshabilitar su cuenta. En el caso de los pacientes, podemos ver su historia cliníca.
 Además, también tenemos la opción de registrar una cuenta con el perfil que queramos, y cuando creamos un especialista, se registra con la cuenta ya habilitada.
@@ -42,7 +42,7 @@ Además, también tenemos la opción de registrar una cuenta con el perfil que q
 A esta sección solo puede entrar un perfil Especialista: este puede seleccionar un paciente, que ya se haya atendido con ese especialista, y puede ver su historial clínico
 <img width="1920" height="921" alt="seccion-pacientes" src="https://github.com/user-attachments/assets/cfaf90ea-ee92-4b97-a958-6f3c13228e3c" />
 ### Estadísticas e informes
-Una sección de información acerca de los logueos al sistema y promedios con respecto a los turnos y profesionales de la clínica plasmados en gráficos de torta y barra. La información de los gráficos de torta puede ser filtrada por un rango de fechas
+Una sección de información acerca de los logueos al sistema y promedios con respecto a los turnos y profesionales de la clínica plasmados en gráficos de torta y barra. La información de los gráficos de torta puede ser filtrada por un rango de fechas. Todos los informes pueden ser descargados en formato XSXL (hoja de cálculo / excel)
 <img width="1920" height="920" alt="estadisticas" src="https://github.com/user-attachments/assets/222dd2ea-f016-46bb-b185-7c0398ffda45" />
 ## Horarios de la clínica
 - **Lunes a Viernes**: de 8:00 a 19:00
