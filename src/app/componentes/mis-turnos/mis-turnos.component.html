@@ -1,30 +1,14 @@
 <app-spinner></app-spinner>
 <div id="div-fondo">
-    <!-- Filtro por especialidad -->
     <div class="filtro-grupo">
-    <label>Especialidad:</label>
-    <button *ngFor="let esp of especialidadesUnicas"
-            [class.activo]="filtroEspecialidad === esp"
-            (click)="filtroEspecialidad = esp; filtrarTurnos()">
-        {{ esp }}
-    </button>
+        <label for="buscar">Buscar:</label>
+        <input 
+            id="buscar"
+            type="text"
+            [(ngModel)]="filtroGeneral"
+            placeholder="Ej: cardiología, Juan, aceptado..."
+        />
     </div>
-
-    <!-- Filtro por persona (especialista o paciente) -->
-    <div class="filtro-grupo">
-    <label>{{ perfilUsuario === 'especialista' ? 'Paciente' : 'Especialista' }}:</label>
-    <button *ngFor="let nombre of perfilUsuario === 'especialista' ? pacientesUnicos : especialistasUnicos"
-            [class.activo]="filtroPersona === nombre"
-            (click)="filtroPersona = nombre; filtrarTurnos()">
-        {{ nombre }}
-    </button>
-    </div>
-    <div class="filtro-grupo">
-        <button (click)="limpiarFiltros()" class="limpiar-filtros">
-            ❌ Limpiar filtros ❌
-        </button>
-    </div>
-
 
     <table class="tabla-turnos">
         <thead>
@@ -40,19 +24,19 @@
             </tr>
         </thead>
         <tbody>
-            <tr *ngFor="let turno of turnosFiltrados">
+            <tr *ngFor="let turno of turnos | filtroTurnos:filtroGeneral:perfilUsuario">
             <td>{{ turno.especialidad }}</td>
-            <td *ngIf="perfilUsuario === 'paciente' || perfilUsuario === 'admin'">{{ turno.especialista_nombre }}</td>
-            <td *ngIf="perfilUsuario === 'especialista' || perfilUsuario === 'admin'">{{ turno.paciente_nombre }}</td>
+            <td *ngIf="perfilUsuario === 'paciente' || perfilUsuario === 'admin'">{{ turno.especialista_nombre | formatoNombre}}</td>
+            <td *ngIf="perfilUsuario === 'especialista' || perfilUsuario === 'admin'">{{ turno.paciente_nombre | formatoNombre}}</td>
             <td>{{ turno.fecha }}</td>
             <td>{{ turno.desde }} - {{ turno.hasta }}</td>
             <td>
-                <span class="estado" [ngClass]="turno.estado.toLowerCase()">{{ turno.estado }}</span>
+                <span [resaltarEstado]="turno.estado" class="estado">{{ turno.estado | estadoDecorado }}</span>
             </td>
             <td>
                 <!-- Acciones PACIENTE -->
                 <ng-container *ngIf="perfilUsuario === 'paciente'">
-                    <button *ngIf="!['Realizado','Cancelado'].includes(turno.estado)" (click)="cancelarTurno(turno)">Cancelar</button>
+                    <button *ngIf="!['Realizado','Cancelado','Rechazado'].includes(turno.estado)" (click)="cancelarTurno(turno)">Cancelar</button>
                     <button *ngIf="turno.resenia" (click)="verResenia(turno)">Ver Reseña</button>
                     <button *ngIf="turno.estado === 'Realizado' && turno.resenia && !turno.encuesta" (click)="completarEncuesta(turno)">Completar Encuesta</button>
                     <button *ngIf="turno.estado === 'Realizado' && !turno.calificacion" (click)="calificarAtencion(turno)">Calificar Atención</button>

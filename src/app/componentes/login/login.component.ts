@@ -15,17 +15,19 @@ import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} fr
 import Swal from 'sweetalert2';
 import { SpinnerComponent } from "../spinner/spinner.component";
 import { SpinnerService } from '../../servicios/spinner.service';
+import { TooltipRolDirective } from '../../directives/tooltip-rol.directive';
 
 @Component({
   selector: 'app-login',
   imports: [MatCardModule, MatIconModule, MatButtonModule, MatInputModule,
     MatFormFieldModule, FormsModule, ReactiveFormsModule, CommonModule,
-    RouterLink, SpinnerComponent],
-  templateUrl: './login.component.html',
-  styleUrl: './login.component.css'
+    RouterLink, SpinnerComponent, TooltipRolDirective],
+    templateUrl: './login.component.html',
+    styleUrl: './login.component.css',
 })
 export class LoginComponent {
 
+  visible = false;
   usuario!: Usuario;
   email:string = "";
   clave:string = "";
@@ -39,6 +41,10 @@ export class LoginComponent {
       clave: ['', Validators.required]
     });
   }
+
+  // ngOnInit(){
+  //   this.visible = true;
+  // }
 
   irA(path: string){
     this.router.navigateByUrl(path);
@@ -84,7 +90,6 @@ async validarDatos() {
       });
       return; 
     }
-
     this.irA('/home');
 
   } catch (e: any) {
@@ -105,7 +110,8 @@ async validarDatos() {
       text: mensaje,
       heightAuto: false
     });
-  } finally{
+  } 
+  finally{
     this.spinner.ocultar();
   }
 }

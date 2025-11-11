@@ -1,0 +1,76 @@
+<div id="div-fondo">
+    <div id="container-graficos">
+        <div class="div-grafico" >
+            <canvas baseChart [data]="chartEspecialidad.data" [options]="chartEspecialidad.options" [type]="chartEspecialidad.type"></canvas>
+            <button mat-raised-button (click)="exportarExcelDesdeChart(this.chartEspecialidad.data, 'turnos-especialidad')">Exportar Excel
+            <mat-icon matSuffix>download</mat-icon></button>
+        </div>
+
+        <div class="div-grafico" >
+            <canvas baseChart [data]="chartPorDia.data" [options]="chartPorDia.options" [type]="chartPorDia.type"></canvas>
+            <button mat-raised-button (click)="exportarExcelDesdeChart(this.chartPorDia.data, 'turnos-por-dia')">Exportar Excel
+            <mat-icon matSuffix>download</mat-icon></button>
+        </div>
+
+        <div class="div-grafico">
+            <canvas baseChart [data]="chartSolicitadosPorMedico.data" [options]="chartSolicitadosPorMedico.options" [type]="chartSolicitadosPorMedico.type"></canvas>
+            <button mat-raised-button (click)="exportarExcelDesdeChart(this.chartSolicitadosPorMedico.data, 'turnos-solicitados')">Exportar Excel
+            <mat-icon matSuffix>download</mat-icon></button>
+        </div>
+
+        <div class="div-grafico" >
+            <canvas baseChart [data]="chartFinalizadosPorMedico.data" [options]="chartFinalizadosPorMedico.options" [type]="chartFinalizadosPorMedico.type"></canvas>
+            <button mat-raised-button (click)="exportarExcelDesdeChart(this.chartFinalizadosPorMedico.data, 'turnos-finalizados')">Exportar Excel
+            <mat-icon matSuffix>download</mat-icon></button>
+        </div>
+
+        <div id="div-datepicker">
+            <mat-form-field appearance="outline">
+                <mat-label>Desde</mat-label>
+                <input matInput [matDatepicker]="pickerDesde" [(ngModel)]="fechaDesde" name="fechaDesde" >
+                <mat-datepicker-toggle matSuffix [for]="pickerDesde"></mat-datepicker-toggle>
+                <mat-datepicker #pickerDesde></mat-datepicker>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Hasta</mat-label>
+                <input matInput [matDatepicker]="pickerHasta" [(ngModel)]="fechaHasta" name="fechaHasta">
+                <mat-datepicker-toggle matSuffix [for]="pickerHasta"></mat-datepicker-toggle>
+                <mat-datepicker #pickerHasta></mat-datepicker>
+            </mat-form-field>
+
+            <button mat-raised-button (click)="filtrarPorRango()" style="margin-bottom: 10px;">Aplicar filtro</button>
+            <button mat-raised-button color="warn" (click)="limpiarFiltro()">Limpiar filtros</button>
+        </div>
+
+    </div>
+    <div id="div-columnas">
+        <div class="tabla-log">
+        <h3>Log de Ingresos</h3>
+            <table mat-table *ngIf="logueos.data.length"  [dataSource]="logueos">
+                <ng-container matColumnDef="usuario">
+                <th mat-header-cell *matHeaderCellDef> Usuario </th>
+                <td mat-cell *matCellDef="let log"> {{ log.usuario }} </td>
+                </ng-container>
+
+                <ng-container matColumnDef="fecha">
+                <th mat-header-cell *matHeaderCellDef> Fecha </th>
+                <td mat-cell *matCellDef="let log"> {{ log.fecha | date:'short' }} </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+            </table>
+        </div>
+        <mat-paginator [pageSize]="5" [pageSizeOptions]="[5, 10]" showFirstLastButtons></mat-paginator>
+
+        <div>
+            <button mat-raised-button style="margin-top: 10px;" (click)="exportarExcel(logIngresos, 'log-ingresos')">Exportar Excel
+            <mat-icon matSuffix>download</mat-icon></button>
+            <button mat-raised-button style="margin-top: 10px; margin-left:10px;" routerLink="/home"> 
+            <mat-icon matSuffix>arrow_back</mat-icon>Volver</button>
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,72 @@
+#div-fondo{
+    background-image: url('../../../assets/fondolindo.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100%;
+}
+
+#container-graficos{
+    display: flex;
+    flex-wrap: wrap; 
+    justify-content: center;
+    gap: 30px; 
+}
+
+.div-grafico{
+    text-align: center;
+    max-width: 300px;
+}
+
+canvas{
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+}
+
+.tabla-log{
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+table{
+    margin: auto;
+    border-collapse: collapse;
+    width: 100%;
+}
+
+th,td{
+    padding: 10px;
+    border: 2px solid rgb(10, 101, 141);
+    background-color: rgba(186, 233, 248,0.6);
+    color: rgb(10, 101, 141);
+    font-size: 20px;
+}
+
+#div-columnas {
+    margin-top: 40px;
+    width: 100%;
+    max-width: 800px;
+    text-align: center;
+    padding:5px;
+}
+
+h3{
+    font-size: x-large;
+    color:rgb(13, 58, 77);
+}
+
+mat-form-field{
+    height:40px !important;
+    margin-bottom: 30px;
+}
+
+#div-datepicker{
+    display: flex;
+    flex-direction: column;
+}

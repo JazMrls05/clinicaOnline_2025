@@ -132,29 +132,32 @@ export class SeccionUsuariosComponent implements OnInit {
     });
   }
 
-  descargarExcelDatos() {
-  if (!this.usuariosLista.data.length) return;
+async descargarExcelDatos() {
+  const usuarios = await this.supabase.obtenerUsuarios(); // obtené todos los usuarios
+  if (!usuarios || usuarios.length === 0) return;
+  console.log(usuarios);
 
-  // Convertir los datos a un formato plano
-  const data = this.usuariosLista.data.map(u => ({
+  const data = usuarios.map((u: any) => ({
     Perfil: u.perfil,
     Nombre: u.nombre,
     Apellido: u.apellido,
     Edad: u.edad,
     DNI: u.dni,
     Email: u.email,
+    Obra_social: u.perfil === 'paciente' ? (u.obra_social) : '-',
+    Especialidades: u.perfil === 'especialista'
+      ? Array.isArray(u.especialidad) ? u.especialidad.join(', ') : u.especialidad || '-': '-', 
     Habilitado: u.perfil === 'especialista' ? (u.aprobado ? 'Sí' : 'No') : '-'
   }));
 
-  // Crear hoja de cálculo
   const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(data);
   const wb: XLSX.WorkBook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Usuarios');
 
-  // Generar archivo
   const excelBuffer: any = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
   const blob = new Blob([excelBuffer], { type: 'application/octet-stream' });
   saveAs(blob, `Usuarios_${new Date().toLocaleDateString()}.xlsx`);
 }
+
 
 }

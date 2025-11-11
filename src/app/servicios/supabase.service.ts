@@ -19,6 +19,23 @@ export class SupabaseService {
     return data.user;
   }  
 
+  async getPerfilUsuario() {
+  const { data: userData, error } = await this.supabase.auth.getUser();
+  if (error) throw error;
+  const user = userData?.user;
+  if (!user) return null;
+
+  const { data: perfilData, error: perfilError } = await this.supabase
+    .from('usuarios')
+    .select('perfil')
+    .eq('uid', user.id)
+    .single();
+
+  if (perfilError) throw perfilError;
+  return perfilData?.perfil; 
+}
+
+
 async iniciarSesion(email: string, password: string) {
   const { data, error } = await this.supabase.auth.signInWithPassword({
     email,
@@ -42,6 +59,8 @@ async iniciarSesion(email: string, password: string) {
     .update({ verificado: true })
     .eq('uid', user.id);
 
+
+  await this.supabase.from('log_ingresos').insert([{ uid: user.id, fecha: new Date().toISOString() }]);
   return { data };
 }
 
@@ -531,4 +550,28 @@ async iniciarSesion(email: string, password: string) {
 
   //#endregion
 
+
+  //#region ESTADÍSTICAS
+  async obtenerLogingresos(): Promise<any[]>{
+    const { data,error } = await this.supabase.from('log_ingresos')
+    .select('uid, fecha').order('fecha', { ascending: false });
+
+    if (error) throw error;
+
+    const uids = Array.from(new Set(data.map(d => d.uid)));
+    const { data: usuarios, error: err2 } = await this.supabase.from('usuarios')
+    .select('uid,nombre, apellido').in('uid', uids);
+
+    if (err2) throw err2;
+
+    return data.map(log => {
+      const usuario = usuarios.find(u => u.uid === log.uid);
+      return {
+        usuario: usuario ? `${usuario.nombre} ${usuario.apellido}` : 'Desconocido',
+        fecha: log.fecha
+      };
+    });
+  }
+
+  //#endregion
 }

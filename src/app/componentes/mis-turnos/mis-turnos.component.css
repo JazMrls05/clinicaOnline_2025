@@ -32,14 +32,6 @@
         font-size: x-large;
     }
 
-    .estado {
-        font-weight: bold;
-        &.pendiente { color: orange; }
-        &.aceptado { color: rgb(154, 255, 154); }
-        &.realizado { color: blue; }
-        &.cancelado, &.rechazado { color: red; }
-    }
-
     td:last-child {
         white-space: nowrap;
     }
@@ -83,17 +75,19 @@
     font-weight: 500;
 }
 
-.filtro-grupo button.activo {
-    background-color: #145a5a;
-    color: white;
+
+#buscar{
+    font-family: 'Consolas';
+    border:none;
+    height: 50px;
+    width: 360px;
+    border-radius: 15px;
+    margin-right: 10px;
+    background-color: #0a395438;
+    color:#e0f7fa;
+    font-size: larger;
 }
 
-.limpiar-filtros {
-    background-color: #ffcccb;
-    color: #11557d;
-    font-weight: bold;
-    border: none;
-    border-radius: 8px;
-    padding: 6px 12px;
-    cursor: pointer;
+#buscar::placeholder{
+    color:#e0f7fa;
 }

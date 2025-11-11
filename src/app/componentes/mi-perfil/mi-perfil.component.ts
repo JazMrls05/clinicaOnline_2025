@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -15,21 +15,22 @@ import { SpinnerService } from '../../servicios/spinner.service';
 import { HistoriaClinicaComponent } from "../historia-clinica/historia-clinica.component";
 
 import { trigger, style, animate, transition } from '@angular/animations';
+import { MatSelectModule } from '@angular/material/select';
 
 @Component({
   selector: 'app-mi-perfil',
   standalone:true,
   imports: [MatCardModule, MatButtonModule, CommonModule, MatIconModule, MatInputModule,
-    RouterLink, FormsModule, SpinnerComponent, HistoriaClinicaComponent],
+    RouterLink, FormsModule, SpinnerComponent, HistoriaClinicaComponent, MatSelectModule],
   templateUrl: './mi-perfil.component.html',
   styleUrl: './mi-perfil.component.css',
   animations: [
     trigger('fadeInOut', [
-      transition(':enter', [   // Cuando aparece
+      transition(':enter', [ 
         style({ opacity: 0 }),
         animate('300ms ease-in', style({ opacity: 1 }))
       ]),
-      transition(':leave', [   // Cuando desaparece
+      transition(':leave', [
         animate('300ms ease-out', style({ opacity: 0 }))
       ])
       ])
@@ -44,6 +45,11 @@ export class MiPerfilComponent implements OnInit {
   especialidades: string[] = [];
   horariosPorEspecialidad: {[esp: string]: any[]} = {};
   nuevoHorario: {[esp: string]: {dia:string, desde: string, hasta:string}} = {};
+  especialidadFiltro: string = '';
+  historiasClinicasFiltradas: any[] = [];
+  especialidadesDisponibles: string[] = [];
+
+  @ViewChild(HistoriaClinicaComponent) historiaClinicaComp!: HistoriaClinicaComponent;
 
   constructor(private supabase: SupabaseService, private spinner: SpinnerService){}
 
@@ -92,11 +98,50 @@ export class MiPerfilComponent implements OnInit {
       this.verHistoria = true;
       this.spinner.mostrar();
       this.historiasClinicas = await this.supabase.getHistoriasPorPaciente(this.usuario.uid);
+      this.historiasClinicasFiltradas = [...this.historiasClinicas];
+      this.especialidadesDisponibles = Array.from(new Set(this.historiasClinicas.map(h => h.especialidad)));
       this.spinner.ocultar();
     }
 
+  filtrarHistoriaClinica() {
+    this.historiasClinicasFiltradas = this.especialidadFiltro
+      ? this.historiasClinicas.filter(h => h.especialidad === this.especialidadFiltro)
+      : [...this.historiasClinicas];
+  }
 
-  agregarHorario(especialidad: string) {
+  limpiarFiltro() {
+    this.especialidadFiltro = '';
+    this.historiasClinicasFiltradas = [...this.historiasClinicas];
+  }
+
+  exportarPDFHistoria() {
+    if (!this.especialidadFiltro) {
+      Swal.fire({
+        icon: 'info',
+        title: 'Filtro requerido',
+        text: 'Seleccioná una especialidad para exportar el PDF filtrado.',
+        confirmButtonText: 'Aceptar',
+        heightAuto: false
+      });
+      return;
+    }
+
+    if (!this.historiasClinicasFiltradas.length) {
+      Swal.fire({
+        icon: 'info',
+        title: 'Sin datos',
+        text: 'No hay historias clínicas para exportar.',
+        confirmButtonText: 'Aceptar',
+        heightAuto: false
+      });
+      return;
+    }
+
+    this.historiaClinicaComp.generarPDFFiltrado(this.historiasClinicasFiltradas);
+  }
+
+
+  async agregarHorario(especialidad: string) {
     const nuevo = this.nuevoHorario[especialidad];
     if (!nuevo.dia || !nuevo.desde || !nuevo.hasta) {
       Swal.fire({
@@ -163,13 +208,8 @@ export class MiPerfilComponent implements OnInit {
       }
     }
 
-
     this.horariosPorEspecialidad[especialidad].push({ ...nuevo });
     this.nuevoHorario[especialidad] = { dia: '', desde: '', hasta: '' };
-  }
-
-
-  async guardarHorarios(){
     const hayHorarios = Object.values(this.horariosPorEspecialidad).some(lista=>lista.length > 0);
     if(!hayHorarios){
       Swal.fire({

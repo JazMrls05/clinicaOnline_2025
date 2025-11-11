@@ -41,7 +41,6 @@
 
                 <button mat-stroked-button (click)="agregarHorario(esp)">Agregar</button>
                 </div>
-
                 <!-- Lista de horarios ya agregados -->
                 <ul>
                 <li *ngFor="let h of horariosPorEspecialidad[esp]">
@@ -49,8 +48,6 @@
                 </li>
                 </ul>
             </div>
-
-            <button mat-raised-button (click)="guardarHorarios()">💾 Guardar Horarios</button>
         </div>
 
         <button *ngIf="usuario.perfil === 'paciente'" mat-raised-button (click)="mostrarHistoria()" style="margin-top: 10px;">
@@ -61,6 +58,20 @@
     </mat-card>
 
     <div *ngIf="verHistoria && usuario.perfil==='paciente'" @fadeInOut>
+        <div style="margin-bottom: 10px;">
+            <mat-form-field style="margin-top: 10px; margin-right: 10px;">
+            <mat-label>Filtrar por especialidad</mat-label>
+            <mat-select [(ngModel)]="especialidadFiltro">
+                <mat-option value="">-</mat-option>
+                <mat-option *ngFor="let esp of especialidadesDisponibles" [value]="esp">{{esp}}</mat-option>
+            </mat-select>
+            </mat-form-field>
+
+            <button mat-raised-button (click)="filtrarHistoriaClinica()">Aplicar filtro</button>&nbsp;
+            <button mat-raised-button (click)="limpiarFiltro()">Limpiar filtro</button>&nbsp;
+            <button mat-stroked-button (click)="exportarPDFHistoria()">Descargar PDF</button>
+        </div>
+
         <app-historia-clinica [paciente]="usuario" [historiasClinicas]="historiasClinicas"></app-historia-clinica>
         <button mat-flat-button (click)="verHistoria=false" style="margin-top: 15px; margin-left: 10px;">Ocultar Historia Clínica</button>
     </div>

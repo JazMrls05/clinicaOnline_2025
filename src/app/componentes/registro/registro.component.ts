@@ -89,7 +89,7 @@ export class RegistroComponent {
       this.registroForm.get('especialidad')?.updateValueAndValidity();
       this.registroForm.get('imagen')?.updateValueAndValidity();
       Object.keys(this.registroForm.controls).forEach(ctrl => {
-        this.registroForm.get(ctrl)?.updateValueAndValidity();
+        this.registroForm.get(ctrl)?.updateValueAndValidity({ onlySelf: true, emitEvent: false });
       });
 
 

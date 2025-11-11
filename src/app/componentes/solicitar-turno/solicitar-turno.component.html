@@ -1,70 +1,82 @@
 <app-spinner></app-spinner>
 <div id="div-fondo">
     <mat-card id="card-turnos">
+
         <mat-card-title style="text-align: center;" id="titulo-card">· Solicitar turno ·</mat-card-title>
         <mat-card-content id="card-contenido">
+            <div class="grid-especialidades">
 
-        <!-- Especialidad -->
-        <mat-form-field appearance="outline" class="select-turnos">
-            <mat-label>Especialidad</mat-label>
-            <mat-select [(ngModel)]="especialidadSeleccionada" (selectionChange)="cargarEspecialistas()">
-            <mat-option *ngFor="let esp of especialidades" [value]="esp">{{ esp }}</mat-option>
-            </mat-select>
-        </mat-form-field>
+                <button *ngFor="let esp of especialidades"
+                        class="btn-especialidad"
+                        [class.seleccionado]="esp === especialidadSeleccionada"
+                        matTooltip="{{ esp }}"
+                        matTooltipPosition="above"
+                        (click)="especialidadSeleccionada = esp; cargarEspecialistas()"
+                    appAgrandar>
+                <img [src]="'imagenes/especialidades/' + formatearNombre(esp) + '.jpg'" (error)="onImgError($event)" />
+                </button>
+            </div>
 
-        <!-- Especialista -->
-        <mat-form-field appearance="outline" class="select-turnos">
-            <mat-label>Especialista</mat-label>
-            <mat-select [(ngModel)]="especialistaSeleccionado">
-            <mat-option *ngFor="let elegidoEsp of especialistas" [value]="elegidoEsp">{{ elegidoEsp.nombre+' '+elegidoEsp.apellido }}</mat-option>
-            </mat-select>
-        </mat-form-field>
+            <!-- Profesionales -->
+            <div class="grid-profesionales" *ngIf="especialistas.length > 0">
+                <button *ngFor="let esp of especialistas"
+                        class="btn-profesional"
+                        [class.seleccionado]="esp === especialistaSeleccionado"
+                        (click)="especialistaSeleccionado = esp; fechasDisponibles = getFechasProximos15Dias();"
+                        appAgrandar>
+                <div class="nombre-profesional">{{ esp.nombre }} {{ esp.apellido }}</div>
+                <img [src]="esp.fotoURL || 'assets/profesionales/default.png'"
+                    (error)="onImgError($event)"
+                    alt="Foto del profesional" />
+                </button>
+            </div>
 
-        <!-- Fecha -->
-        <mat-form-field appearance="outline" class="select-turnos">
-            <mat-label>Fecha</mat-label>
-            <mat-select [(ngModel)]="fechaSeleccionada" (selectionChange)="actualizarHorariosDisponibles()">
-            <mat-option *ngFor="let f of fechasDisponibles" [value]="f">{{ f }}</mat-option>
-            <mat-option *ngIf="sinFechasDisponibles" disabled>
-                No hay horarios disponibles
-            </mat-option>
-            </mat-select>
-        </mat-form-field>
+            <!-- Fechas disponibles -->
+            <div class="grid-fechas" *ngIf="fechasDisponibles.length !== 0">
+                <button *ngFor="let f of fechasDisponibles"
+                        class="btn-fecha"
+                        [class.activo]="f === fechaSeleccionada"
+                        (click)="fechaSeleccionada = f; actualizarHorariosDisponibles()"
+                        appAgrandar>
+                {{ f }}
+                </button>
+            </div>
 
-        <!-- Horario -->
-        <mat-form-field appearance="outline" class="select-turnos">
-            <mat-label>Horario</mat-label>
-            <mat-select [(ngModel)]="horarioSeleccionado">
-            <mat-option *ngFor="let h of horariosDisponibles" [value]="h">
+            <!-- Horarios disponibles -->
+            <div class="grid-horarios" *ngIf="horariosDisponibles.length > 0">
+                <button *ngFor="let h of horariosDisponibles"
+                        class="btn-horario"
+                        [class.activo]="h === horarioSeleccionado"
+                        (click)="horarioSeleccionado = h"
+                        appAgrandar>
                 {{ h.desde }} - {{ h.hasta }}
-            </mat-option>
-            <mat-option *ngIf="horariosDisponibles.length === 0" disabled>
-                No hay horarios disponibles
-            </mat-option>
-            </mat-select>
-        </mat-form-field>
+                </button>
+            </div>
 
-        <!-- Paciente (solo admin) -->
-        <mat-form-field appearance="outline" class="select-turnos" *ngIf="esAdmin">
-            <mat-label>Paciente</mat-label>
-            <mat-select [(ngModel)]="pacienteSeleccionado">
-            <mat-option *ngFor="let p of pacientes" [value]="p.uid">
-                {{ p.nombre }} {{ p.apellido }}
-            </mat-option>
-            </mat-select>
-        </mat-form-field>
-        <div id="div-botones">
-            <!-- Confirmar -->
-            <button mat-raised-button color="primary" (click)="confirmarTurno()">
-                <mat-icon>assignment_turned_in</mat-icon>
-                Confirmar turno
-            </button>&nbsp;&nbsp;
-            <button mat-raised-button routerLink="/home"> 
-            <mat-icon matSuffix>home</mat-icon>
-            Volver al Home
-            </button>
-        </div>
+            <!-- Paciente (solo admin) -->
+            <div class="grid-pacientes" *ngIf="esAdmin">
+                <mat-form-field appearance="outline" class="select-turnos">
+                <mat-label>Paciente</mat-label>
+                <mat-select [(ngModel)]="pacienteSeleccionado">
+                    <mat-option *ngFor="let p of pacientes" [value]="p.uid">
+                    {{ p.nombre }} {{ p.apellido }}
+                    </mat-option>
+                </mat-select>
+                </mat-form-field>
+            </div>
+
 
         </mat-card-content>
     </mat-card>
+        <!-- Botones -->
+    <div id="div-botones" style="margin-top: 0.5%;">
+        <button mat-raised-button color="primary" (click)="confirmarTurno()">
+        <mat-icon>assignment_turned_in</mat-icon>
+        Confirmar turno
+        </button>&nbsp;&nbsp;
+        <button mat-raised-button routerLink="/home">
+        <mat-icon matSuffix>home</mat-icon>
+        Volver al Home
+        </button>
+    </div>
 </div>

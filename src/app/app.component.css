@@ -1,0 +1,12 @@
+/* Esto es crucial para que height: 100% funcione */
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
+/* El contenedor del router-outlet necesita las siguientes propiedades */
+.router-container { /* o usa el selector app-root si no tienes un div wrapper */
+    position: relative;
+    height: 100%; /* O la altura que desees para el área de contenido */
+    overflow: hidden;
+}

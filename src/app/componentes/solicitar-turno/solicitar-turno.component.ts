@@ -9,16 +9,18 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
+import { MatTooltipModule } from '@angular/material/tooltip';
 // Service
 import { SupabaseService } from '../../servicios/supabase.service';
 import { RouterLink } from '@angular/router';
 import { SpinnerComponent } from "../spinner/spinner.component";
 import { SpinnerService } from '../../servicios/spinner.service';
+import { AgrandarDirective } from "../../directives/agrandar.directive";
 
 @Component({
   selector: 'app-solicitar-turno',
   imports: [MatCardModule, MatButtonModule, CommonModule, MatIconModule,
-    MatSelectModule,FormsModule, MatFormFieldModule,RouterLink,SpinnerComponent],
+    MatSelectModule, FormsModule, MatFormFieldModule, RouterLink, SpinnerComponent, MatTooltipModule, AgrandarDirective],
   templateUrl: './solicitar-turno.component.html',
   styleUrl: './solicitar-turno.component.css'
 })
@@ -67,6 +69,14 @@ export class SolicitarTurnoComponent implements OnInit{
     this.fechasDisponibles = this.getFechasProximos15Dias();
     this.spinner.ocultar();
   }
+
+  onImgError(event: any) {
+    const defaultSrc = 'assets/especialidades/default.jpg';
+    if (event.target.src.endsWith('default.jpg')) return;
+    event.target.src = defaultSrc;
+  }
+
+
 
   async actualizarHorariosDisponibles() {
     this.spinner.mostrar();
@@ -300,8 +310,17 @@ export class SolicitarTurnoComponent implements OnInit{
     }
   }
 
-  getNombrePaciente(uid: string): string {
-  const paciente = this.pacientes.find(p => p.uid === uid);
-  return paciente ? `${paciente.nombre} ${paciente.apellido}` : 'Paciente desconocido';
-}
+    getNombrePaciente(uid: string): string {
+    const paciente = this.pacientes.find(p => p.uid === uid);
+    return paciente ? `${paciente.nombre} ${paciente.apellido}` : 'Paciente desconocido';
+  }
+
+  formatearNombre(nombre: string): string {
+    return nombre
+      .toLowerCase()
+      .normalize('NFD') // separa letras de tildes
+      .replace(/[\u0300-\u036f]/g, '') // elimina tildes
+      .replace(/\s+/g, '-'); // reemplaza espacios por guiones
+  }
+
 }

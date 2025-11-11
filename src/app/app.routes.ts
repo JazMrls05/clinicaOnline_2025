@@ -10,19 +10,23 @@ import { SolicitarTurnoComponent } from './componentes/solicitar-turno/solicitar
 import { MisTurnosComponent } from './componentes/mis-turnos/mis-turnos.component';
 import { SeccionPacientesComponent } from './componentes/seccion-pacientes/seccion-pacientes.component';
 import { HistoriaClinicaComponent } from './componentes/historia-clinica/historia-clinica.component';
+import { EstadisticasComponent } from './componentes/estadisticas/estadisticas.component';
 
 export const routes: Routes = [
     {
         path: '',
-        component:BienvenidaComponent
+        component:BienvenidaComponent, 
+        data: { animation: 'fade' }
     },
     {
         path: 'bienvenida',
-        component:BienvenidaComponent
+        component:BienvenidaComponent, 
+        data: { animation: 'fade' }
     },
     {
         path:'login',
-        component:LoginComponent
+        component:LoginComponent, 
+        data: { animation: 'slideUp' }
     },
     {
         path:'registro',
@@ -30,34 +34,47 @@ export const routes: Routes = [
     },
     {
         path:'usuarios',
-        component:SeccionUsuariosComponent
+        component:SeccionUsuariosComponent,
+        data: { animation: 'fade' }
     },
     {
         path:'registro-admin',
-        component:RegistroAdminComponent
+        component:RegistroAdminComponent, 
+        data: { animation: 'fade' }
     },
     {
         path:'home',
-        component:HomeComponent
+        component:HomeComponent, 
+        data: { animation: 'slideUp' }
     },
     {
         path:'perfil',
-        component:MiPerfilComponent
+        component:MiPerfilComponent, 
+        data: { animation: 'fade' }
     },    
     {
         path:'solicitar-turno',
-        component:SolicitarTurnoComponent
+        component:SolicitarTurnoComponent,
+        data: { animation: 'fade' }
     },
     {
         path:'mis-turnos',
-        component:MisTurnosComponent
+        component:MisTurnosComponent,
+        data: { animation: 'fade' }
     },
     {
         path:'pacientes',
-        component:SeccionPacientesComponent
+        component:SeccionPacientesComponent, 
+        data: { animation: 'fade' }
     },
     {
         path:'historias',
-        component:HistoriaClinicaComponent
+        component:HistoriaClinicaComponent, 
+        data: { animation: 'fade' }
+    },
+    {
+        path:'estadisticas',
+        component:EstadisticasComponent,
+        data: { animation: 'fade' }
     },
 ];

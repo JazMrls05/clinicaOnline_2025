@@ -7,10 +7,18 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { SpinnerComponent } from "../spinner/spinner.component";
 import { SpinnerService } from '../../servicios/spinner.service';
+import { FiltroTurnosPipe } from '../../pipes/filtro-turnos.pipe';
+import { FormsModule } from '@angular/forms';
+import { EstadoDecoradoPipe } from '../../pipes/estado-decorado.pipe';
+import { FormatoNombrePipe } from '../../pipes/formato-nombre.pipe';
+import { ResaltarEstadoDirective } from '../../directives/resaltar-estado.directive';
 
 @Component({
   selector: 'app-mis-turnos',
-  imports: [CommonModule, RouterLink, MatButtonModule, MatIconModule, SpinnerComponent],
+  standalone:true,
+  imports: [CommonModule, RouterLink, MatButtonModule, MatIconModule,
+  SpinnerComponent, FiltroTurnosPipe, FormsModule, 
+  EstadoDecoradoPipe, FormatoNombrePipe, ResaltarEstadoDirective],
   templateUrl: './mis-turnos.component.html',
   styleUrls: ['./mis-turnos.component.css']
 })
@@ -19,14 +27,12 @@ export class MisTurnosComponent implements OnInit {
   usuarioActual: any;
 
   turnos: any[] = [];
-  turnosFiltrados: any[] = [];
-
-  filtroEspecialidad = '';
-  filtroPersona = '';
 
   especialidadesUnicas: string[] = [];
   especialistasUnicos: string[] = [];
   pacientesUnicos: string[] = [];
+
+  filtroGeneral = '';
 
   constructor(private supabase: SupabaseService, private spinner: SpinnerService) {}
 
@@ -48,7 +54,6 @@ export class MisTurnosComponent implements OnInit {
     this.spinner.mostrar();
     this.turnos = await this.supabase.obtenerTurnosClinica();
     this.actualizarFiltros();
-    this.filtrarTurnos();
     this.spinner.ocultar();
   }
 
@@ -61,7 +66,6 @@ export class MisTurnosComponent implements OnInit {
     }
 
     this.actualizarFiltros();
-    this.filtrarTurnos();
     this.spinner.ocultar();
   }
 
@@ -78,21 +82,6 @@ export class MisTurnosComponent implements OnInit {
       const pacientes = this.turnos.map(t => t.paciente_nombre);
       this.pacientesUnicos = [...new Set(pacientes)];
     }
-  }
-
-  filtrarTurnos() {
-    this.turnosFiltrados = this.turnos.filter(t =>
-      (t.especialidad || '').toLowerCase().includes(this.filtroEspecialidad.toLowerCase()) &&
-      ((this.perfilUsuario === 'paciente' || this.perfilUsuario === 'admin')
-        ? (t.especialista_nombre || '').toLowerCase().includes(this.filtroPersona.toLowerCase())
-        : (t.paciente_nombre || '').toLowerCase().includes(this.filtroPersona.toLowerCase()))
-    );
-  }
-
-  limpiarFiltros() {
-  this.filtroEspecialidad = '';
-  this.filtroPersona = '';
-  this.filtrarTurnos();
   }
 
 
@@ -172,15 +161,45 @@ export class MisTurnosComponent implements OnInit {
     const { value: formValues } = await Swal.fire({
       title: 'Finalizar turno',
       html: `
+        <style>
+          .input-swal {
+            height: 30px;
+            border:none;
+            background-color: #bccdcf6b; 
+            border-radius:15px;
+            font-size:medium;
+            }
+          #agregarDinamico{
+            height:40px;
+            background-color: #083737;
+            font-size:larger;
+            color: #b5c9c9;
+            font-family: 'Consolas';
+          }
+          #agregarDinamico:hover{
+            background-color: #e3ddccff;
+            color: #0d4444ff;
+            cursor:pointer;
+          }
+
+          .dinamicoRow input {
+            height: 30px;
+            border:none;
+            background-color: #bccdcf6b; 
+            border-radius:15px;
+            margin-bottom:5px;
+            font-size:medium;
+          }
+        </style>
         <div style="display:flex;flex-direction:column;gap:8px;text-align:left">
           <label>Peso (kg)</label>
-          <input id="peso" type="number" placeholder="Ej: 70">
+          <input id="peso" type="number" class="input-swal" placeholder="Ej: 70">
           <label>Altura (cm)</label>
-          <input id="altura" type="number" placeholder="Ej: 175">
+          <input id="altura" type="number" class="input-swal" placeholder="Ej: 175">
           <label>Temperatura (°C)</label>
-          <input id="temperatura" type="number" placeholder="Ej: 36.5">
+          <input id="temperatura" type="number" class="input-swal" placeholder="Ej: 36.5">
           <label>Presión arterial</label>
-          <input id="presion" type="text" placeholder="Ej: 120/80">
+          <input id="presion" type="text" class="input-swal" placeholder="Ej: 120/80">
           <label>Datos dinámicos (opcional)</label>
           <div id="dinamicosContainer">
             <div class="dinamicoRow">
@@ -195,6 +214,11 @@ export class MisTurnosComponent implements OnInit {
         const btn = document.getElementById('agregarDinamico');
         btn?.addEventListener('click', () => {
           const container = document.getElementById('dinamicosContainer');
+          const filas = container?.querySelectorAll('.dinamicoRow') || [];
+            if (filas.length >= 3) {
+            Swal.showValidationMessage('Solo podés agregar como máximo 3 datos dinámicos');
+            return;
+          }
           const div = document.createElement('div');
           div.className = 'dinamicoRow';
           div.innerHTML = `<input class="clave" placeholder="Dato">
@@ -261,8 +285,6 @@ export class MisTurnosComponent implements OnInit {
       heightAuto: false
     });
   }
-
-
 
   verResenia(turno: any) {
     Swal.fire({

@@ -5,12 +5,14 @@ import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { SpinnerService } from '../../servicios/spinner.service';
 import { SpinnerComponent } from '../spinner/spinner.component';
+import { animate, style, transition, trigger } from '@angular/animations';
 
 @Component({
   selector: 'app-home',
+  standalone:true,
   imports: [CommonModule, RouterLink, MatIconModule,SpinnerComponent],
   templateUrl: './home.component.html',
-  styleUrl: './home.component.css'
+  styleUrls: ['./home.component.css'],
 })
 export class HomeComponent implements OnInit {
 

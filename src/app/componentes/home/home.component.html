@@ -1,5 +1,5 @@
 <app-spinner></app-spinner>
-<div id="div-fondo">
+<div id="div-fondo" >
 
     <h1>¡Bienvenido, {{usuario.nombre +' '+usuario.apellido}} !</h1>
     <div id="favbutton-container">
@@ -14,4 +14,6 @@
     <button class="btn-perfil" *ngIf="usuario.perfil === 'admin'" routerLink="/mis-turnos">Turnos</button>
     <button class="btn-perfil" *ngIf="usuario.perfil === 'admin'" routerLink="/usuarios">Seccion Usuarios</button>
     <button class="btn-perfil" *ngIf="usuario.perfil === 'paciente' || usuario.perfil === 'admin'" routerLink="/solicitar-turno">Solicitar Turno</button>
+    <button class="btn-perfil" *ngIf="usuario.perfil === 'admin'" routerLink="/estadisticas">Estadísticas e Informes</button>
+
 </div>
