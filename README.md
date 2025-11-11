@@ -19,7 +19,7 @@ Al entrar a la sección de registro, se nos da la opción de elegir hacer un reg
 Cualquiera de los dos registros pasa por la verificación obligatoria de reCaptcha.
 ### Home
 Dependiendo del perfil con el que ingresemos, el home nos mostrará los botones para acceder a las distintas secciones con las respectivas funciones
-<img width="1920" height="922" alt="home-admin" src="https://github.com/user-attachments/assets/15f329e9-927e-4cd0-9d77-0fa1647d4d0d" />
+<img width="1920" height="921" alt="home-admin" src="https://github.com/user-attachments/assets/b6246d19-7011-4613-b4d2-3866b8165ec3" />
 <img width="1919" height="921" alt="home-paciente" src="https://github.com/user-attachments/assets/4d9917c0-f107-46ab-8bc0-8dc28fbc8df4" />
 <img width="1920" height="922" alt="home-esp" src="https://github.com/user-attachments/assets/93f85d70-9d6f-4fc4-9f57-5168b6523e36" />
 ### Mi perfil
@@ -41,7 +41,9 @@ Además, también tenemos la opción de registrar una cuenta con el perfil que q
 ### Sección pacientes
 A esta sección solo puede entrar un perfil Especialista: este puede seleccionar un paciente, que ya se haya atendido con ese especialista, y puede ver su historial clínico
 <img width="1920" height="921" alt="seccion-pacientes" src="https://github.com/user-attachments/assets/cfaf90ea-ee92-4b97-a958-6f3c13228e3c" />
-
+### Estadísticas e informes
+Una sección de información acerca de los logueos al sistema y promedios con respecto a los turnos y profesionales de la clínica plasmados en gráficos de torta y barra. La información de los gráficos de torta puede ser filtrada por un rango de fechas
+<img width="1920" height="920" alt="estadisticas" src="https://github.com/user-attachments/assets/222dd2ea-f016-46bb-b185-7c0398ffda45" />
 ## Horarios de la clínica
 - **Lunes a Viernes**: de 8:00 a 19:00
 - **Sábado**: de 8:00 a 14:00 
